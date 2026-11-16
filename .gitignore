@@ -1,0 +1,6 @@
+# Datenbankdateien (werden per Skript erzeugt)
+*.sqlite
+*.db
+
+# Persönliche Editor-Einstellungen
+.vscode/
