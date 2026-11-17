@@ -59,3 +59,38 @@ Das Forum konzentriert sich bewusst auf den Austausch. Folgende Funktionen gehö
 - Private Nachrichten zwischen Nutzern
 
 Ursprünglich war eine umfassendere Ligaverwaltung angedacht. Der Umfang wurde bewusst auf ein Forum reduziert, um im Rahmen des Projekts ein vollständiges und sauber umgesetztes MVP zu erreichen.
+
+## Funktionsumfang (MoSCoW)
+
+Die Funktionen wurden nach der MoSCoW-Methode priorisiert. **Must** umfasst alles, ohne das das Forum unbrauchbar wäre oder die Aufgabenstellung nicht erfüllt wäre. Alles Weitere wird schrittweise ergänzt, sofern die Zeit es zulässt.
+
+### Must – unverzichtbar für das MVP
+- Registrierung
+- Login und Logout
+- Kategorien und Themen anzeigen
+- Thema erstellen
+- Beitrag erstellen
+- Eigene Beiträge bearbeiten und löschen
+- Nutzer freischalten oder ablehnen (Verwaltungsfunktion)
+
+### Should – wichtig, wird nach dem Must umgesetzt
+- Eigenes Passwort ändern
+- Fremde Beiträge löschen – damit Moderatoren bei unpassenden Inhalten eingreifen können
+- Themen als öffentlich oder intern kennzeichnen – Grundlage für den Unterschied zwischen Gast und Mitglied
+- Seitenweise Anzeige bei vielen Beiträgen – damit lange Themen übersichtlich und schnell bleiben
+- Rollen vergeben und Nutzer sperren
+
+### Could – wenn Zeit bleibt
+- Thema sperren
+- Kategorien verwalten (bis dahin werden die Kategorien beim Anlegen der Datenbank fest eingetragen)
+- Suche nach Stichwörtern
+- Protokoll der Moderationsaktionen
+
+### Won't – bewusst nicht im MVP
+- Passwort zurücksetzen per E-Mail – erfordert einen Mailversand, der in der lokalen Umgebung nicht vorhanden ist
+- Regionale Bereiche (z. B. Staffel Süd/West)
+- Verwaltung des Spielbetriebs (Spieler, Ergebnisse, Tabellen, Statistiken)
+- Vereinsinterne Bereiche und vereinseigene Admins
+- Private Nachrichten
+- Datei-Uploads und Bilder
+- E-Mail-Benachrichtigungen
