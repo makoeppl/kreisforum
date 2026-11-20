@@ -94,3 +94,20 @@ Die Funktionen wurden nach der MoSCoW-Methode priorisiert. **Must** umfasst alle
 - Private Nachrichten
 - Datei-Uploads und Bilder
 - E-Mail-Benachrichtigungen
+
+## Sicherheitskonzept
+
+Die Maßnahmen orientieren sich an den häufigsten Risiken für Webanwendungen laut OWASP Top 10. Grundsatz: Sicherheit entsteht durch mehrere Schichten, nicht durch eine einzelne Maßnahme. Alle Prüfungen erfolgen serverseitig – Prüfungen im Browser lassen sich umgehen.
+
+| Risiko | Schutzmaßnahme | Umsetzung in PHP | Priorität |
+|---|---|---|---|
+| Passwort-Diebstahl bei Datenleck | Passwörter nur als Hash mit zufälligem Salt und absichtlich hohem Rechenaufwand speichern | `password_hash()` beim Speichern, `password_verify()` beim Login | Must |
+| SQL-Injection | SQL-Befehl und Nutzereingaben getrennt an die Datenbank senden | PDO mit Prepared Statements (`prepare()`, `execute()`) | Must |
+| Cross-Site Scripting (XSS) | Alle Nutzerdaten bei der Ausgabe entschärfen | `htmlspecialchars()` über Hilfsfunktion `e()` | Must |
+| Übernahme der Sitzung | Neue Session-ID nach dem Login, geschützte Cookies, Session beim Logout vollständig beenden | `session_regenerate_id(true)`, Cookie-Optionen `HttpOnly` und `SameSite`, `session_destroy()` | Must |
+| Unberechtigte Aktionen | Bei jeder Aktion serverseitig prüfen, ob die Rolle sie ausführen darf | Rechteprüfung vor jeder Aktion, nicht nur Ausblenden von Buttons | Must |
+| Ungültige oder schädliche Eingaben | Pflichtfelder, Längen und Formate prüfen | Serverseitige Validierung, z. B. `trim()`, `mb_strlen()`, `filter_var()` | Must |
+| Cross-Site Request Forgery (CSRF) | Geheimes Zufallstoken in jedem Formular | `random_bytes()` erzeugen, in der Session speichern, mit `hash_equals()` prüfen | Must |
+| Brute-Force beim Login | Fehlversuche begrenzen, z. B. kurze Sperre nach mehreren Fehlversuchen | Zähler für Fehlversuche pro Konto | Should |
+| Abgreifen von Daten während der Übertragung | Verschlüsselte Verbindung | HTTPS im Produktivbetrieb (lokal nicht erforderlich), Cookie-Option `Secure` | Ausblick |
+| Erratene oder gestohlene Passwörter | Zweiter Faktor beim Login | Zwei-Faktor-Authentifizierung, vor allem für Moderator- und Admin-Konten | Won't
