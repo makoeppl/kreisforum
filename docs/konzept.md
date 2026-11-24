@@ -111,3 +111,29 @@ Die Maßnahmen orientieren sich an den häufigsten Risiken für Webanwendungen l
 | Brute-Force beim Login | Fehlversuche begrenzen, z. B. kurze Sperre nach mehreren Fehlversuchen | Zähler für Fehlversuche pro Konto | Should |
 | Abgreifen von Daten während der Übertragung | Verschlüsselte Verbindung | HTTPS im Produktivbetrieb (lokal nicht erforderlich), Cookie-Option `Secure` | Ausblick |
 | Erratene oder gestohlene Passwörter | Zweiter Faktor beim Login | Zwei-Faktor-Authentifizierung, vor allem für Moderator- und Admin-Konten | Won't
+
+## Technologiewahl
+
+### Programmiersprache: PHP
+
+Für PHP habe ich mich entschieden, weil es speziell für Webseiten gemacht ist. Logik und HTML passen hier gut zusammen und lassen sich direkt miteinander verbinden. Ein weiterer großer Vorteil ist, dass alles Notwendige bereits enthalten ist: Sessions, Passwort-Hashing und auch PDO sind ohne Zusatzpakete vorhanden. Außerdem habe ich bisher wenig Erfahrung in diesem Bereich und möchte meine vorhandenen Kenntnisse vertiefen, um ein besseres Verständnis für die Entwicklung von Webseiten mit ihren Vor- und Nachteilen zu bekommen.
+
+Java habe ich bewusst nicht gewählt, da es für ein so kleines Projekt überdimensioniert und mit einem für mich erheblichen Mehraufwand verbunden ist. Vor allem das Buildsystem als Grundgerüst bringt einen Aufwand mit sich, der hier nicht gerechtfertigt wäre. Python wäre eine geeignete Alternative gewesen, bräuchte für eine Webanwendung allerdings zusätzlich ein Framework wie Django oder Flask. Auch dieser Mehraufwand ist für ein MVP nicht notwendig.
+
+### Ohne Framework
+
+Da ich bisher nicht viel Erfahrung habe, verzichte ich bewusst auf ein Framework wie Laravel, damit mein eigener Lerngewinn höher ausfällt – und darum geht es in einem Studium. Mein Ziel ist es vor allem, die Hintergrundprozesse zu verstehen und anwenden zu können. So habe ich im späteren Verlauf, falls doch Fehler auftreten, ein deutlich besseres Verständnis. Mit einem Framework würden Routing, Datenbankzugriff und sicherheitsrelevante Prozesse automatisch im Hintergrund laufen, ohne dass ich sie begriffen habe. Für mein Verständnis wäre das der falsche Weg. Nicht ohne Grund heißt dieser Kurs „Einstieg in die Web-Programmierung“, und genau diesen Einstieg möchte ich mir erarbeiten.
+
+In der Praxis und für Personen, die diese Prozesse bereits verstehen, sind Frameworks natürlich ein Gewinn, da sie die genannten Abläufe automatisiert nutzen können, ohne das Rad neu zu erfinden. Diese Entwickler sind mir diesen Schritt jedoch voraus – daher lerne ich zuerst das Laufen.
+
+### Datenbank: SQLite
+
+Der große Vorteil von SQLite ist, dass sie keinen eigenen Datenbankserver benötigt. Da ich an verschiedenen Rechnern arbeite, macht mir das die Arbeit deutlich einfacher: Ich habe eine einzige Datei im Projektordner und kann so ohne Installieren und Einrichten unabhängig arbeiten. Beruflich wie privat bin ich viel unterwegs, und damit ist diese Lösung für mich deutlich praktikabler. Mit MySQL oder PostgreSQL wäre es über deren eigenen Serverdienst grundsätzlich auch möglich. Diese sind aber eher von Nutzen, wenn viele Nutzer und größere Datenmengen zu verwalten sind, und bringen höheren Aufwand bei Installation und Wartung mit. Für mein kleines, lokales MVP mit wenigen Testnutzern ist SQLite vollkommen ausreichend.
+
+Da der Datenbankzugriff über PDO erfolgt, wäre ein späterer Wechsel auf MySQL oder PostgreSQL mit überschaubarem Aufwand möglich. Die Wahl von SQLite schränkt die spätere Entwicklung also nicht ein.
+
+### Webserver: PHP-Built-in-Server
+
+Der große Vorteil des PHP-Built-in-Servers gegenüber XAMPP ist, dass der Server in PHP bereits enthalten ist. Ein einfacher Befehl mit `php -S` startet ihn, eine Installation ist nicht notwendig, und so erfüllt er meinen Zweck des örtlich unabhängigen Arbeitens. XAMPP ist natürlich mächtiger und bündelt Apache, MySQL und viele weitere Dienste. Das geht hier allerdings über die Anforderungen hinaus: Ein eigener Datenbankserver wird nicht gebraucht, was mir wie beschrieben wichtig war, und Apache wird ebenfalls nicht benötigt.
+
+Für eine lokale Entwicklungs- und Testumgebung reicht der Built-in-Server damit aus. XAMPP und Laragon wären geprüfte Alternativen. Außerdem ist klar festzuhalten, dass diese Lösung nicht für den Produktivbetrieb gedacht ist, sondern allein für Entwicklung und Lernen.
