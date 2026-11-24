@@ -137,3 +137,39 @@ Da der Datenbankzugriff über PDO erfolgt, wäre ein späterer Wechsel auf MySQL
 Der große Vorteil des PHP-Built-in-Servers gegenüber XAMPP ist, dass der Server in PHP bereits enthalten ist. Ein einfacher Befehl mit `php -S` startet ihn, eine Installation ist nicht notwendig, und so erfüllt er meinen Zweck des örtlich unabhängigen Arbeitens. XAMPP ist natürlich mächtiger und bündelt Apache, MySQL und viele weitere Dienste. Das geht hier allerdings über die Anforderungen hinaus: Ein eigener Datenbankserver wird nicht gebraucht, was mir wie beschrieben wichtig war, und Apache wird ebenfalls nicht benötigt.
 
 Für eine lokale Entwicklungs- und Testumgebung reicht der Built-in-Server damit aus. XAMPP und Laragon wären geprüfte Alternativen. Außerdem ist klar festzuhalten, dass diese Lösung nicht für den Produktivbetrieb gedacht ist, sondern allein für Entwicklung und Lernen.
+
+## Server- und Testumgebung
+
+### Entwicklungsumgebung
+
+- **Betriebssystem:** Windows (privater Laptop und zusätzlicher PC)
+- **Laufzeitumgebung:** PHP 8.5, gestartet über den integrierten Webserver mit `php -S localhost:8000 -t public`
+- **Datenbank:** SQLite als einzelne Datei, die über ein Initialisierungsskript mit Tabellen und synthetischen Testdaten erzeugt wird
+- **Editor und Werkzeuge:** Visual Studio Code, Git und GitHub zur Versionsverwaltung, draw.io für Mockups und Diagramme
+- **Betrieb:** ausschließlich lokal (`localhost`), nicht aus dem Internet erreichbar
+
+### Teststrategie
+
+Für das MVP wird manuell im Browser getestet. Jede Funktion wird gezielt durchgespielt und das Ergebnis in einer Testtabelle festgehalten. Automatisierte Tests sind für den Umfang dieses Projekts nicht erforderlich.
+
+Getestet wird in drei Kategorien:
+- **Positivtests:** Die Funktion verhält sich bei gültigen Eingaben wie erwartet.
+- **Negativtests:** Ungültige oder unerlaubte Eingaben werden korrekt abgewiesen.
+- **Sicherheitstests:** Die geplanten Schutzmaßnahmen greifen nachweislich.
+
+Die Ergebnisse werden mit Screenshots belegt und in den Anhang aufgenommen.
+
+### Testtabelle
+
+| Nr. | Kategorie | Testfall | Erwartetes Ergebnis | Tatsächliches Ergebnis | Screenshot |
+|---|---|---|---|---|---|
+| 1 | Positiv | Registrierung mit gültigen Daten | Konto wird angelegt, Rolle „Mitglied“ | | |
+| 2 | Positiv | Login mit korrekten Daten | Anmeldung erfolgreich, Weiterleitung ins Forum | | |
+| 3 | Positiv | Vereinsvertreter erstellt ein Thema | Thema erscheint in der Kategorie | | |
+| 4 | Positiv | Eigenen Beitrag bearbeiten und löschen | Änderung bzw. Löschung wird übernommen | | |
+| 5 | Negativ | Login mit falschem Passwort | Fehlermeldung, kein Login | | |
+| 6 | Negativ | Gast versucht, einen Beitrag zu schreiben | Zugriff verweigert | | |
+| 7 | Negativ | Mitglied (nicht freigeschaltet) versucht zu schreiben | Zugriff verweigert | | |
+| 8 | Negativ | Nutzer versucht, einen fremden Beitrag zu löschen | Zugriff verweigert | | |
+| 9 | Sicherheit | `<script>`-Code in einem Beitrag | Code wird als Text angezeigt, nicht ausgeführt (XSS-Schutz) | | |
+| 10 | Sicherheit | SQL-Zeichen wie `' OR '1'='1` im Login | kein Login, Eingabe wird nur als Text behandelt (SQL-Injection-Schutz) | | |
