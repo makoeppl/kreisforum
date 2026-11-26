@@ -173,3 +173,56 @@ Die Ergebnisse werden mit Screenshots belegt und in den Anhang aufgenommen.
 | 8 | Negativ | Nutzer versucht, einen fremden Beitrag zu löschen | Zugriff verweigert | | |
 | 9 | Sicherheit | `<script>`-Code in einem Beitrag | Code wird als Text angezeigt, nicht ausgeführt (XSS-Schutz) | | |
 | 10 | Sicherheit | SQL-Zeichen wie `' OR '1'='1` im Login | kein Login, Eingabe wird nur als Text behandelt (SQL-Injection-Schutz) | | |
+
+## Architektur
+
+Die Anwendung ist nach dem MVC-Muster (Model-View-Controller) aufgebaut. Dadurch ist der Code klar in drei Zuständigkeiten getrennt: Datenzugriff, Darstellung und Steuerung.
+
+### Aufbau
+
+- **Model:** zuständig für die Datenbankzugriffe (Lesen und Schreiben über PDO).
+- **View:** zuständig für die Darstellung, also das HTML, das der Nutzer im Browser sieht.
+- **Controller:** steuert den Ablauf, prüft die Rechte, holt beim Model die Daten und übergibt sie an die View.
+
+### Ordnerstruktur
+
+```
+kreisforum/
+├── public/              Einziger vom Browser erreichbarer Ordner
+│   ├── index.php            Einstiegspunkt jeder Anfrage
+│   └── css/                 Stylesheets
+├── app/
+│   ├── controllers/         Steuerung der Abläufe
+│   ├── models/              Datenbankzugriffe
+│   └── views/               HTML-Seiten
+├── config/
+│   └── database.php         Datenbankverbindung
+├── database/
+│   └── init.sql             Tabellen und synthetische Testdaten
+├── docs/
+└── README.md
+```
+
+### Ablauf einer Anfrage
+
+1. Der Browser ruft `index.php` auf. Alle Anfragen laufen über diese zentrale Datei.
+2. `index.php` erkennt die gewünschte Aktion und ruft den passenden Controller auf.
+3. Der Controller prüft zuerst serverseitig, ob der Nutzer angemeldet ist und ob seine Rolle die Aktion ausführen darf. Fehlt das Recht, wird abgebrochen.
+4. Ist der Zugriff erlaubt, fragt der Controller das Model nach den benötigten Daten.
+5. Das Model holt die Daten per PDO aus der SQLite-Datenbank.
+6. Der Controller übergibt die Daten an die View.
+7. Die View erzeugt das HTML, das der Browser anzeigt.
+
+Die Rechteprüfung liegt bewusst im Controller und nicht in der Datenbank: Die Datenbank liefert nur Daten, während der Controller über die Zugriffsrechte entscheidet.
+
+### Qualitätskriterien
+
+**Wartbarkeit**
+Durch die MVC-Trennung ist sofort erkennbar, wo ein Fehler liegt. Bei einer falschen Anzeige muss es die View sein, bei falschen Daten das Model, und bei einem falschen Ablauf der Controller. So lässt sich klar unterscheiden und ein Fehler schnell ausfindig machen und beheben.
+
+**Sicherheit**
+In erster Linie kann nur der Ordner `public/` über den Browser aufgerufen werden. Die Datenbank und der Code selbst liegen außerhalb und sind somit nicht direkt abrufbar. Zusätzlich prüft der Controller bei jeder Aktion serverseitig, ob die Rolle des Nutzers diese Aktion ausführen darf. Dadurch wird der Zugriff von außen begrenzt und gleichzeitig im Inneren über die Rechte entschieden.
+
+**Performance**
+Für die kleine Nutzerzahl ist SQLite mit seiner lokalen Datei vollkommen ausreichend. Außerdem begrenzt die seitenweise Anzeige (Pagination) die Menge der Beiträge, die pro Seite geladen werden, sodass selbst lange Themen schnell bleiben. Bei stark steigender Nutzerzahl wäre ein Wechsel auf MySQL oder PostgreSQL sinnvoll, der durch die Nutzung von PDO mit wenig Aufwand möglich ist.
+
