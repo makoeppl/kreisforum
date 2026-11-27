@@ -110,7 +110,21 @@ Die Maßnahmen orientieren sich an den häufigsten Risiken für Webanwendungen l
 | Cross-Site Request Forgery (CSRF) | Geheimes Zufallstoken in jedem Formular | `random_bytes()` erzeugen, in der Session speichern, mit `hash_equals()` prüfen | Must |
 | Brute-Force beim Login | Fehlversuche begrenzen, z. B. kurze Sperre nach mehreren Fehlversuchen | Zähler für Fehlversuche pro Konto | Should |
 | Abgreifen von Daten während der Übertragung | Verschlüsselte Verbindung | HTTPS im Produktivbetrieb (lokal nicht erforderlich), Cookie-Option `Secure` | Ausblick |
-| Erratene oder gestohlene Passwörter | Zweiter Faktor beim Login | Zwei-Faktor-Authentifizierung, vor allem für Moderator- und Admin-Konten | Won't
+| Erratene oder gestohlene Passwörter | Zweiter Faktor beim Login | Zwei-Faktor-Authentifizierung, vor allem für Moderator- und Admin-Konten | Won't |
+
+### Begründete Abwägungen
+
+**CSRF:** Moderne Browser setzen `SameSite` inzwischen standardmäßig, wodurch das Risiko deutlich gesunken ist. Das Token wird trotzdem umgesetzt, da ältere Browser und Sonderfälle eine Lücke darstellen, besonders Aktionen von Moderatoren und Admins schützenswert sind und der Aufwand gering ist.
+
+**Zwei-Faktor-Authentifizierung:** Sehr wirksam, aber für ein MVP zu aufwendig. Sie ist der naheliegende nächste Ausbauschritt.
+
+## Datenschutz
+
+- **Datensparsamkeit:** Gespeichert werden nur Daten, die für das Forum nötig sind – Benutzername, Vereinszugehörigkeit, Rolle und Passwort-Hash.
+- **Keine echten Daten:** Alle Vereine, Personen und Inhalte sind frei erfunden.
+- **Kein Klartext:** Passwörter sind zu keinem Zeitpunkt im Klartext gespeichert.
+- **Nur lokaler Betrieb:** Die Anwendung läuft ausschließlich auf `localhost` und ist nicht aus dem Internet erreichbar.
+- **Ausblick Produktivbetrieb:** Für einen echten Betrieb wären zusätzlich eine Datenschutzerklärung, ein Impressum, HTTPS sowie eine Möglichkeit zum Löschen des eigenen Kontos erforderlich (DSGVO).
 
 ## Technologiewahl
 
@@ -143,7 +157,7 @@ Für eine lokale Entwicklungs- und Testumgebung reicht der Built-in-Server damit
 ### Entwicklungsumgebung
 
 - **Betriebssystem:** Windows (privater Laptop und zusätzlicher PC)
-- **Laufzeitumgebung:** PHP 8.5, gestartet über den integrierten Webserver mit `php -S localhost:8000 -t public`
+- **Laufzeitumgebung:** PHP 8 (konkret 8.5 auf dem Laptop, 8.6 auf dem PC), gestartet über den integrierten Webserver mit `php -S localhost:8000 -t public`. Beide Versionen sind kompatibel.
 - **Datenbank:** SQLite als einzelne Datei, die über ein Initialisierungsskript mit Tabellen und synthetischen Testdaten erzeugt wird
 - **Editor und Werkzeuge:** Visual Studio Code, Git und GitHub zur Versionsverwaltung, draw.io für Mockups und Diagramme
 - **Betrieb:** ausschließlich lokal (`localhost`), nicht aus dem Internet erreichbar
@@ -203,6 +217,8 @@ kreisforum/
 └── README.md
 ```
 
+Hinweis: Diese Struktur ist das Zielbild. Sie wird im Verlauf der Umsetzung schrittweise angelegt. Bislang besteht der Ordner `database/`; die übrigen Ordner folgen mit den jeweiligen Bausteinen.
+
 ### Ablauf einer Anfrage
 
 1. Der Browser ruft `index.php` auf. Alle Anfragen laufen über diese zentrale Datei.
@@ -225,4 +241,3 @@ In erster Linie kann nur der Ordner `public/` über den Browser aufgerufen werde
 
 **Performance**
 Für die kleine Nutzerzahl ist SQLite mit seiner lokalen Datei vollkommen ausreichend. Außerdem begrenzt die seitenweise Anzeige (Pagination) die Menge der Beiträge, die pro Seite geladen werden, sodass selbst lange Themen schnell bleiben. Bei stark steigender Nutzerzahl wäre ein Wechsel auf MySQL oder PostgreSQL sinnvoll, der durch die Nutzung von PDO mit wenig Aufwand möglich ist.
-
