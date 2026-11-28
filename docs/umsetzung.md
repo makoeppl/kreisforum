@@ -22,3 +22,30 @@
 
 ### Umgebung
 - Heute am PC gearbeitet (PHP 8.6.0). Setup wie am Laptop nachgezogen: PHP, Git, Repo geklont.
+
+
+## 28.11.2026 – Zentrale DB-Verbindung und Registrierung
+
+### Gebaut
+- config/database.php mit zentraler Funktion getDbVerbindung(), die eine fertige PDO-Verbindung zurückgibt (inkl. Fehler als Exceptions und aktivierten Fremdschlüsseln)
+- check.php auf die zentrale Verbindung umgestellt (require + getDbVerbindung statt eigenem new PDO)
+- public/registrieren.php: Formular (Benutzername, Passwort, Verein) plus serverseitige Verarbeitung
+- Verarbeitung: Eingaben prüfen (Pflichtfelder, Passwortlänge), Benutzername auf Dopplung prüfen, Passwort mit password_hash() hashen, neuen Nutzer mit Rolle "mitglied" speichern
+
+### Entscheidungen
+- Datenbankverbindung zentral in einer Datei, damit sie nur an einer Stelle definiert ist und überall mit einer Zeile genutzt werden kann
+- Alle Nutzereingaben gehen über Prepared Statements (prepare + execute) in die Datenbank – Schutz vor SQL-Injection
+- Neue Nutzer erhalten automatisch die Rolle "mitglied" und müssen erst freigeschaltet werden (entspricht dem Rollenkonzept)
+- Validierung erfolgt serverseitig, nicht nur über das required im Browser
+- Auch die Meldungen werden mit htmlspecialchars() ausgegeben (XSS-Schutz)
+
+### Getestet
+- Gültige Registrierung → Nutzer tsv_sued mit Rolle "mitglied" angelegt (per check.php bestätigt)
+- Doppelter Benutzername → Meldung "bereits vergeben", keine Anlage
+- Zu kurzes Passwort → Meldung "mindestens 8 Zeichen"
+
+### Stolpersteine / Gelernt
+- Prepared Statements (prepare/execute mit Platzhalter ?) als SQL-Injection-Schutz verstanden
+- Unterschied fetch (eine Zeile) vs. fetchAll (alle Zeilen)
+- trim() entfernt Leerzeichen am Rand der Eingabe; beim Passwort bewusst nicht
+- PHP nutzt elseif (nicht elif wie Python)
