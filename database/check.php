@@ -1,5 +1,9 @@
 <?php
-$pdo = new PDO('sqlite:' . __DIR__ . '/forum.sqlite');
+// Zentrale Verbindungsfunktion einbinden
+require __DIR__ . '/../config/database.php';
+
+// Verbindung über die zentrale Funktion holen
+$pdo = getDbVerbindung();
 
 echo "--- Kategorien ---\n";
 $kategorien = $pdo->query("SELECT id, name FROM categories")->fetchAll(PDO::FETCH_ASSOC);
