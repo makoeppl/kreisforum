@@ -49,3 +49,28 @@
 - Unterschied fetch (eine Zeile) vs. fetchAll (alle Zeilen)
 - trim() entfernt Leerzeichen am Rand der Eingabe; beim Passwort bewusst nicht
 - PHP nutzt elseif (nicht elif wie Python)
+
+## 29.11.2026 – Login, Logout und Session
+
+### Gebaut
+- public/login.php: Formular plus serverseitige Verarbeitung – Nutzer per Prepared Statement über den Benutzernamen holen, Passwort mit password_verify() gegen den gespeicherten Hash prüfen
+- Bei erfolgreichem Login: Session starten, neue Session-ID vergeben (session_regenerate_id), Benutzer-id, Name und Rolle in der Session speichern, Weiterleitung auf index.php
+- public/logout.php: Session-Daten leeren und mit session_destroy() vollständig beenden
+- public/index.php umgebaut: erkennt über die Session, ob jemand eingeloggt ist, und zeigt entweder Name und Rolle mit Logout-Link oder Login/Registrieren-Links
+
+### Entscheidungen
+- Nutzer wird nur über den Benutzernamen geholt, das Passwort wird separat mit password_verify geprüft (das Passwort steht nie im Klartext in der Datenbank)
+- Nach dem Login eine neue Session-ID, um Session-Übernahme zu erschweren (entspricht dem Sicherheitskonzept)
+- Fehlermeldung beim Login bewusst neutral ("Benutzername oder Passwort ist falsch"), damit nicht verraten wird, ob ein Benutzername existiert
+- Rolle wird in der Session gespeichert, damit spätere Seiten die Rechte prüfen können
+
+### Getestet
+- Gültiger Login (sv_nord / test1234) → Weiterleitung, Startseite zeigt Name und Rolle
+- Falsches Passwort → neutrale Fehlermeldung, kein Login
+- Logout → Startseite zeigt wieder "Nicht angemeldet"
+
+### Gelernt
+- password_verify als Gegenstück zu password_hash
+- Sessions als serverseitiges Gedächtnis (HTTP ist zustandslos)
+- Unterschied === (streng vergleichen) vs = (zuweisen); || (oder) vs && (und)
+- isset() prüft, ob ein Wert in der Session vorhanden ist
