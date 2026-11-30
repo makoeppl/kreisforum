@@ -1,6 +1,12 @@
 <?php
 session_start();
+require __DIR__ . '/../config/database.php';
+
+// Alle Kategorien aus der Datenbank holen
+$pdo = getDbVerbindung();
+$kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
 ?>
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -19,5 +25,16 @@ session_start();
         <p><a href="login.php">Login</a> | <a href="registrieren.php">Registrieren</a></p>
     <?php endif; ?>
 
+        <h2>Kategorien</h2>
+    <ul>
+        <?php foreach ($kategorien as $kategorie): ?>
+            <li>
+                <a href="kategorie.php?id=<?= (int) $kategorie['id'] ?>">
+                    <?= htmlspecialchars($kategorie['name']) ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+    
 </body>
 </html>
