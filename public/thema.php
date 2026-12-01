@@ -20,12 +20,13 @@ if (!$thema) {
 
 // Die Beiträge des Themas holen, inklusive Autorname (JOIN auf users)
 $stmt = $pdo->prepare(
-    'SELECT posts.inhalt, posts.erstellt_am, users.benutzername
+    'SELECT posts.id, posts.user_id, posts.inhalt, posts.erstellt_am, users.benutzername
      FROM posts
      JOIN users ON users.id = posts.user_id
      WHERE posts.topic_id = ?
      ORDER BY posts.erstellt_am'
 );
+
 $stmt->execute([$themaId]);
 $beitraege = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -48,6 +49,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
         exit;
     }
 }
+
+// Beitrag löschen
+if (isset($_POST['loeschen']) && isset($_SESSION['user_id'])) {
+    $beitragId = (int) $_POST['beitrag_id'];
+
+    // Den Beitrag holen, um den Autor und die Rechte zu prüfen
+    $stmt = $pdo->prepare('SELECT user_id FROM posts WHERE id = ?');
+    $stmt->execute([$beitragId]);
+    $beitrag = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($beitrag) {
+        $istEigener   = ($beitrag['user_id'] == $_SESSION['user_id']);
+        $istModerator = in_array($_SESSION['rolle'], ['moderator', 'admin']);
+
+        // Löschen nur, wenn eigener Beitrag ODER Moderator/Admin
+        if ($istEigener || $istModerator) {
+            $stmt = $pdo->prepare('DELETE FROM posts WHERE id = ?');
+            $stmt->execute([$beitragId]);
+        }
+    }
+
+    header('Location: thema.php?id=' . $themaId);
+    exit;
+}
 ?>
 
 <!DOCTYPE html>
@@ -69,6 +94,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
                 <p><strong><?= htmlspecialchars($beitrag['benutzername']) ?></strong>
                    am <?= htmlspecialchars($beitrag['erstellt_am']) ?></p>
                 <p><?= nl2br(htmlspecialchars($beitrag['inhalt'])) ?></p>
+                                <?php
+                $darfLoeschen = isset($_SESSION['user_id']) && (
+                    $beitrag['user_id'] == $_SESSION['user_id'] ||
+                    in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin'])
+                );
+                ?>
+                <?php if ($darfLoeschen): ?>
+                    <form method="post" action="thema.php?id=<?= (int) $themaId ?>" style="display:inline;">
+                        <input type="hidden" name="beitrag_id" value="<?= (int) $beitrag['id'] ?>">
+                        <button type="submit" name="loeschen"
+                                onclick="return confirm('Beitrag wirklich löschen?');">
+                            Löschen
+                        </button>
+                    </form>
+                <?php endif; ?>
             </div>
         <?php endforeach; ?>
     <?php endif; ?>
