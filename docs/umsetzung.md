@@ -74,3 +74,21 @@
 - Sessions als serverseitiges Gedächtnis (HTTP ist zustandslos)
 - Unterschied === (streng vergleichen) vs = (zuweisen); || (oder) vs && (und)
 - isset() prüft, ob ein Wert in der Session vorhanden ist
+
+## 29.11.2026 – Login, Logout, Session
+- login.php: Nutzer über Benutzernamen holen, password_verify, Session starten, session_regenerate_id, Rolle/id/Name in Session
+- logout.php: session_destroy
+- index.php zeigt Login-Status
+- Neutrale Fehlermeldung beim Login (verrät nicht, ob Name existiert)
+
+## 30.11.2026 – Anzeige (Baustein 4)
+- index.php listet Kategorien (query/fetchAll, foreach, Link mit id)
+- kategorie.php zeigt Themen einer Kategorie (Parameter aus $_GET, (int)-Cast, Leer-Fall)
+- docs/quellen.md als Zitier-Arbeitshilfe angelegt
+
+## 01.12.2026 – Themen und Beiträge (Baustein 5)
+- neues_thema.php: Thema erstellen (Rechteprüfung eingeloggt, INSERT per Prepared Statement, user_id aus Session)
+- thema.php: Thema öffnen, Beiträge per JOIN mit Autorname anzeigen, antworten (INSERT in posts)
+- Beiträge löschen mit Rechteprüfung: eigener Beitrag ODER Moderator/Admin (in_array auf Rolle), DELETE per Prepared Statement
+- Löschbutton im HTML nur sichtbar, wenn erlaubt – echte Prüfung aber serverseitig
+- Gelernt: JOIN in PHP anwenden, $_SERVER['REQUEST_METHOD'], hidden-Felder, confirm-Dialog
