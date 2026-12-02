@@ -85,13 +85,16 @@ if (isset($_POST['loeschen']) && isset($_SESSION['user_id'])) {
                 <div><?= nl2br(htmlspecialchars($beitrag['inhalt'])) ?></div>
 
                 <?php
-                $darfLoeschen = isset($_SESSION['user_id']) && (
+                $darfBearbeiten = isset($_SESSION['user_id']) && (
                     $beitrag['user_id'] == $_SESSION['user_id'] ||
                     in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin'])
                 );
                 ?>
-                <?php if ($darfLoeschen): ?>
-                    <form method="post" action="thema.php?id=<?= (int) $themaId ?>" style="margin-top:8px;">
+                <?php if ($darfBearbeiten): ?>
+                    <p style="margin-top:8px;">
+                        <a href="beitrag_bearbeiten.php?id=<?= (int) $beitrag['id'] ?>">Bearbeiten</a>
+                    </p>
+                    <form method="post" action="thema.php?id=<?= (int) $themaId ?>" style="margin-top:4px;">
                         <input type="hidden" name="beitrag_id" value="<?= (int) $beitrag['id'] ?>">
                         <button type="submit" name="loeschen"
                                 onclick="return confirm('Beitrag wirklich löschen?');">
