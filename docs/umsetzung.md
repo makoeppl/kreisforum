@@ -92,3 +92,27 @@
 - Beiträge löschen mit Rechteprüfung: eigener Beitrag ODER Moderator/Admin (in_array auf Rolle), DELETE per Prepared Statement
 - Löschbutton im HTML nur sichtbar, wenn erlaubt – echte Prüfung aber serverseitig
 - Gelernt: JOIN in PHP anwenden, $_SERVER['REQUEST_METHOD'], hidden-Felder, confirm-Dialog
+
+## 02.12.2026 – Freischaltung, Rollenrechte und Design (Baustein 6 + CSS)
+
+### Gebaut
+- verwaltung.php: Verwaltungsseite für Moderatoren und Admins
+  - Zentrale Rollenprüfung am Seitenanfang: nur moderator/admin dürfen die Seite öffnen, sonst Weiterleitung zur Startseite
+  - Freischaltung: UPDATE der Rolle von "mitglied" auf "vereinsvertreter"
+  - Liste aller noch nicht freigeschalteten Mitglieder (Tabelle)
+- index.php: Link "Zur Verwaltung" nur für moderator/admin sichtbar
+- Gesamtes Design: zentrale css/style.css (dunkles, modernes Theme) in allen Seiten eingebunden
+- Alle Seiten an das Design angepasst (Kopf-Leiste, Karten für Beiträge, gestylte Tabelle, Fehler-/Erfolgsboxen)
+- kategorie.php: zusätzlich Link "Neues Thema erstellen" für eingeloggte Nutzer (Usability)
+
+### Entscheidungen
+- Rollenprüfung bewusst serverseitig ganz oben in verwaltung.php: Wer nicht berechtigt ist, kommt gar nicht erst in die Seite
+- UPDATE mit Zusatzbedingung "AND rolle = 'mitglied'": So kann über eine manipulierte Anfrage kein Admin/Moderator versehentlich verändert werden
+- Verwaltungs-Link und Lösch-Button werden im HTML nur angezeigt, wenn berechtigt – die eigentliche Sicherheit liegt aber immer in der serverseitigen Prüfung
+- Design per zentraler CSS-Datei: einmal definiert, gilt für alle Seiten (wie bei der zentralen DB-Verbindung)
+- Kein echtes Hintergrundbild, sondern CSS-Farbverlauf: keine Lizenzfragen, keine zusätzliche Datei
+
+### Gelernt
+- UPDATE als vierter SQL-Grundbefehl (zusammen mit SELECT, INSERT, DELETE = CRUD)
+- in_array zur Prüfung, ob die Rolle in einer erlaubten Liste steht
+- CSS-Grundlagen: Selektor und Eigenschaften, Klassen (.kopf, .beitrag) müssen im HTML gesetzt werden
