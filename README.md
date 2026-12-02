@@ -2,19 +2,24 @@
 
 Webforum für die Herrenmannschaften mehrerer Amateur-Fußballvereine einer fiktiven Kreis-/Staffelverwaltung.
 Entstanden im IU-Modul DLBITPEWP01-01 „Projekt: Einstieg in die Web-Programmierung“.
-Schwerpunkte: Rollenkonzept (Gast, Vereinsvertreter, Moderator, Admin) und Sicherheit (Passwort-Hashing, Session-Management, Schutz vor XSS, CSRF und SQL-Injection).
+Schwerpunkte: Rollenkonzept (Gast, Mitglied, Vereinsvertreter, Moderator, Admin) und Sicherheit (Passwort-Hashing, Session-Management, Schutz vor XSS und SQL-Injection).
 
 > Alle Vereine, Personen und Inhalte sind frei erfunden und dienen nur zu Testzwecken. Bezüge zu realen Vereinen oder Personen sind nicht beabsichtigt.
 
-## Status
+## Funktionsumfang
 
-In Entwicklung – aktuell: Grundgerüst (Hallo-Welt-Seite).
+- Registrierung, Login und Logout
+- Kategorien und Themen anzeigen
+- Themen erstellen
+- Beiträge erstellen, anzeigen, bearbeiten und löschen
+- Rollenbasierte Rechte (nur eigene oder moderierte Beiträge bearbeiten/löschen)
+- Freischaltung neuer Mitglieder durch Moderatoren und Admins
 
 ## Technologie
 
 | Komponente | Wahl |
 |---|---|
-| Sprache | PHP 8.5 (ohne Framework, einfache MVC-Struktur) |
+| Sprache | PHP 8 (ohne Framework, einfache MVC-Struktur) |
 | Datenbank | SQLite über PDO |
 | Webserver | PHP-Built-in-Server (nur lokale Entwicklung) |
 | Frontend | HTML, CSS, wenig JavaScript |
@@ -23,7 +28,7 @@ In Entwicklung – aktuell: Grundgerüst (Hallo-Welt-Seite).
 ## Voraussetzungen
 
 - Windows 10/11 (x64)
-- PHP 8.5.x, Variante **VS17 x64 Non Thread Safe** (ZIP) von https://windows.php.net/download
+- PHP 8.5 oder 8.6, Variante **VS17 x64 Non Thread Safe** (ZIP) von https://windows.php.net/download
 - Microsoft Visual C++ Redistributable 2015–2022 (x64), wird von PHP benötigt
 - Git 2.x von https://git-scm.com
 - Empfohlen: Visual Studio Code
@@ -58,7 +63,7 @@ PowerShell danach neu öffnen.
 ### 4. Installation prüfen
 
 ```powershell
-php -v    # erwartet: PHP 8.5.x ... NTS
+php -v    # erwartet: PHP 8.x ... NTS
 php -m    # muss pdo_sqlite, sqlite3 und mbstring enthalten
 ```
 
@@ -72,12 +77,20 @@ git clone https://github.com/makoeppl/kreisforum.git
 
 Hinweis: Projekt nicht in einem OneDrive-synchronisierten Ordner ablegen, da sonst Sync-Konflikte entstehen können.
 
-## Starten
+### 6. Datenbank erzeugen
 
-Im Projektordner:
+Die SQLite-Datenbank wird nicht mitgeliefert, sondern per Skript erzeugt (siehe `.gitignore`). Im Projektordner ausführen:
 
 ```powershell
 cd C:\dev\kreisforum
+php database/setup.php
+```
+
+Dadurch entsteht die Datei `database/forum.sqlite` mit allen Tabellen, vier Kategorien und drei vordefinierten Testnutzern.
+
+## Starten
+
+```powershell
 php -S localhost:8000 -t public
 ```
 
@@ -87,27 +100,50 @@ Server beenden: `Strg + C` im Terminal.
 
 Der Server ist an `localhost` gebunden und damit nur auf dem eigenen Rechner erreichbar. Er ist ausschließlich für die Entwicklung gedacht, nicht für den Produktivbetrieb.
 
+## Testzugänge
+
+Alle vordefinierten Nutzer verwenden das Passwort `test1234`:
+
+| Benutzername | Rolle | Verein |
+|---|---|---|
+| admin_kreis | admin | Kreisverwaltung |
+| mod_staffel | moderator | Staffelleitung |
+| sv_nord | vereinsvertreter | SV Nord |
+
+Neu registrierte Nutzer erhalten zunächst die Rolle „mitglied“ und müssen von einem Moderator oder Admin freigeschaltet werden.
+
 ## Projektstruktur
 
 ```
 kreisforum/
-├── public/        # Einziger vom Browser erreichbarer Ordner (Document Root)
-│   └── index.php
-├── .gitignore     # Schließt u. a. Datenbankdateien aus
+├── public/              # Einziger vom Browser erreichbarer Ordner (Document Root)
+│   ├── index.php            # Startseite mit Kategorien
+│   ├── registrieren.php     # Registrierung
+│   ├── login.php            # Login
+│   ├── logout.php           # Logout
+│   ├── kategorie.php        # Themen einer Kategorie
+│   ├── thema.php            # Thema mit Beiträgen
+│   ├── neues_thema.php      # Thema erstellen
+│   ├── beitrag_bearbeiten.php  # Beitrag bearbeiten
+│   ├── verwaltung.php       # Freischaltung (Moderator/Admin)
+│   └── css/style.css        # Design
+├── config/
+│   └── database.php         # zentrale Datenbankverbindung (PDO)
+├── database/
+│   ├── init.sql             # Tabellen und synthetische Testdaten
+│   └── setup.php            # erzeugt die Datenbank aus init.sql
+├── docs/                    # Konzept, Umsetzung, Diagramme, Mockups, Screenshots
+├── .gitignore               # schließt u. a. die SQLite-Datenbank aus
 └── README.md
 ```
 
 Code und Datenbank liegen bewusst außerhalb von `public/`, damit sie nicht direkt über den Browser abrufbar sind.
-
-## Datenbank
-
-Die SQLite-Datei wird nicht versioniert (siehe `.gitignore`). Ein Skript zum Erzeugen von Tabellen und synthetischen Testdaten folgt.
 
 ## Arbeitsablauf (mehrere Rechner)
 
 ```powershell
 git pull                  # zu Beginn: aktuellen Stand holen
 git add .
-git commit -m "..."       # Änderungen als Momentaufnahme speichern
+git commit -m "..."       # Änderungen speichern
 git push                  # am Ende: Stand zu GitHub hochladen
 ```
