@@ -10,22 +10,26 @@ $kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetc
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/style.css">
     <title>Kreisforum</title>
 </head>
 <body>
-    <h1>Kreisforum</h1>
-
-    <?php if (isset($_SESSION['benutzername'])): ?>
-        <p>Angemeldet als <strong><?= htmlspecialchars($_SESSION['benutzername']) ?></strong>
-           (Rolle: <?= htmlspecialchars($_SESSION['rolle']) ?>)</p>
-        <p><a href="logout.php">Logout</a></p>
-        <?php if (in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin'])): ?>
-            <p><a href="verwaltung.php">Zur Verwaltung</a></p>
+    <div class="kopf">
+        <?php if (isset($_SESSION['benutzername'])): ?>
+            Angemeldet als <strong><?= htmlspecialchars($_SESSION['benutzername']) ?></strong>
+            (<?= htmlspecialchars($_SESSION['rolle']) ?>)
+            &nbsp;·&nbsp; <a href="logout.php">Logout</a>
+            <?php if (in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin'])): ?>
+                &nbsp;·&nbsp; <a href="verwaltung.php">Verwaltung</a>
+            <?php endif; ?>
+        <?php else: ?>
+            Nicht angemeldet &nbsp;·&nbsp;
+            <a href="login.php">Login</a> &nbsp;·&nbsp;
+            <a href="registrieren.php">Registrieren</a>
         <?php endif; ?>
-    <?php else: ?>
-        <p>Nicht angemeldet.</p>
-        <p><a href="login.php">Login</a> | <a href="registrieren.php">Registrieren</a></p>
-    <?php endif; ?>
+    </div>
+
+    <h1>Kreisforum</h1>
 
     <h2>Kategorien</h2>
     <ul>
@@ -37,6 +41,5 @@ $kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetc
             </li>
         <?php endforeach; ?>
     </ul>
-
 </body>
 </html>

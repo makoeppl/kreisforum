@@ -2,23 +2,19 @@
 session_start();
 require __DIR__ . '/../config/database.php';
 
-// Die Kategorie-id aus der URL holen und in eine Ganzzahl umwandeln
 $kategorieId = (int) ($_GET['id'] ?? 0);
 
 $pdo = getDbVerbindung();
 
-// Die Kategorie selbst holen (für den Titel)
 $stmt = $pdo->prepare('SELECT id, name FROM categories WHERE id = ?');
 $stmt->execute([$kategorieId]);
 $kategorie = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// Gibt es die Kategorie nicht, zurück zur Startseite
 if (!$kategorie) {
     header('Location: index.php');
     exit;
 }
 
-// Die Themen dieser Kategorie holen
 $stmt = $pdo->prepare('SELECT id, titel, erstellt_am FROM topics WHERE category_id = ? ORDER BY erstellt_am DESC');
 $stmt->execute([$kategorieId]);
 $themen = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -27,12 +23,19 @@ $themen = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/style.css">
     <title><?= htmlspecialchars($kategorie['name']) ?> – Kreisforum</title>
 </head>
 <body>
-    <p><a href="index.php">&larr; Zurück zur Startseite</a></p>
+    <div class="kopf">
+        <a href="index.php">← Zurück zur Startseite</a>
+    </div>
 
     <h1><?= htmlspecialchars($kategorie['name']) ?></h1>
+
+    <?php if (isset($_SESSION['user_id'])): ?>
+        <p><a href="neues_thema.php?id=<?= (int) $kategorieId ?>">+ Neues Thema erstellen</a></p>
+    <?php endif; ?>
 
     <?php if (count($themen) === 0): ?>
         <p>In dieser Kategorie gibt es noch keine Themen.</p>
@@ -47,6 +50,5 @@ $themen = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
-
 </body>
 </html>

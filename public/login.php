@@ -1,35 +1,27 @@
 <?php
+session_start();
 require __DIR__ . '/../config/database.php';
 
 $fehler = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // 1. Eingaben holen
     $benutzername = trim($_POST['benutzername'] ?? '');
     $passwort     = $_POST['passwort'] ?? '';
 
-    // 2. Validierung
     if ($benutzername === '' || $passwort === '') {
         $fehler = 'Bitte Benutzername und Passwort eingeben.';
     } else {
         $pdo = getDbVerbindung();
-
-        // 3. Nutzer über den Benutzernamen holen
         $stmt = $pdo->prepare('SELECT id, benutzername, passwort_hash, rolle FROM users WHERE benutzername = ?');
         $stmt->execute([$benutzername]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // 4. Passwort prüfen
         if ($user && password_verify($passwort, $user['passwort_hash'])) {
-            // Login erfolgreich: Session starten und Daten merken
             session_start();
             session_regenerate_id(true);
             $_SESSION['user_id']      = $user['id'];
             $_SESSION['benutzername'] = $user['benutzername'];
             $_SESSION['rolle']        = $user['rolle'];
-
-            // Weiterleitung (vorerst zurück auf die Startseite)
             header('Location: index.php');
             exit;
         } else {
@@ -42,13 +34,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/style.css">
     <title>Login – Kreisforum</title>
 </head>
 <body>
+    <div class="kopf">
+        <a href="index.php">← Zurück zur Startseite</a>
+    </div>
+
     <h1>Login</h1>
 
     <?php if ($fehler !== ''): ?>
-        <p style="color: red;"><?= htmlspecialchars($fehler) ?></p>
+        <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
     <?php endif; ?>
 
     <form method="post" action="login.php">

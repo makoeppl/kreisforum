@@ -1,0 +1,165 @@
+/* ===== Grundlagen ===== */
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #c9d1d9;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    line-height: 1.6;
+    min-height: 100vh;
+
+    /* Farbverlauf + dezente Akzente als Hintergrund */
+    background:
+        radial-gradient(circle at 20% 20%, rgba(88,166,255,0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(35,134,54,0.10) 0%, transparent 40%),
+        linear-gradient(160deg, #0d1117 0%, #0f1b14 100%);
+    background-attachment: fixed;
+}
+
+/* ===== Überschriften ===== */
+h1 {
+    color: #fff;
+    font-size: 1.9rem;
+    margin-bottom: 0.6em;
+    border-bottom: 3px solid #58a6ff;
+    padding-bottom: 0.3em;
+    display: inline-block;
+}
+h2 {
+    color: #e6edf3;
+    font-size: 1.3rem;
+    margin-top: 1.8em;
+}
+
+/* ===== Links ===== */
+a {
+    color: #58a6ff;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+a:hover { color: #79c0ff; text-decoration: underline; }
+
+/* ===== Kopfbereich ===== */
+.kopf {
+    background: #161b22;
+    color: #c9d1d9;
+    padding: 14px 20px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    border: 1px solid #30363d;
+    font-size: 0.95rem;
+}
+.kopf strong { color: #fff; }
+
+/* ===== Listen (Kategorien & Themen) ===== */
+ul { list-style: none; padding: 0; }
+ul li {
+    background: #161b22;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+}
+ul li:hover {
+    border-color: #58a6ff;
+    transform: translateY(-2px);
+}
+ul li a {
+    display: block;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #e6edf3;
+}
+ul li a:hover { color: #58a6ff; text-decoration: none; }
+
+/* ===== Beiträge ===== */
+.beitrag {
+    background: #161b22;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    border: 1px solid #30363d;
+    border-left: 4px solid #58a6ff;
+}
+.beitrag .meta {
+    color: #8b949e;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+.beitrag strong { color: #fff; }
+
+/* ===== Formulare ===== */
+input[type="text"],
+input[type="password"],
+textarea,
+select {
+    width: 100%;
+    padding: 11px 13px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: #e6edf3;
+    font-size: 1rem;
+    font-family: inherit;
+    margin-bottom: 12px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:focus, textarea:focus {
+    outline: none;
+    border-color: #58a6ff;
+    box-shadow: 0 0 0 3px rgba(88,166,255,0.2);
+}
+label { font-weight: 600; color: #e6edf3; }
+
+button {
+    background: #238636;
+    color: #fff;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+button:hover { background: #2ea043; }
+button:active { transform: scale(0.98); }
+
+/* ===== Tabelle (Verwaltung) ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #161b22;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #30363d;
+}
+th, td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid #30363d;
+}
+th { background: #0d1117; color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #1c2128; }
+
+/* ===== Meldungen ===== */
+.fehler {
+    background: #2d1518;
+    color: #ff7b72;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border-left: 4px solid #f85149;
+    margin: 10px 0;
+}
+.erfolg {
+    background: #12261a;
+    color: #56d364;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border-left: 4px solid #238636;
+    margin: 10px 0;
+}
