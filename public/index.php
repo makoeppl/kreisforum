@@ -6,7 +6,6 @@ require __DIR__ . '/../config/database.php';
 $pdo = getDbVerbindung();
 $kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
 ?>
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -20,12 +19,15 @@ $kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetc
         <p>Angemeldet als <strong><?= htmlspecialchars($_SESSION['benutzername']) ?></strong>
            (Rolle: <?= htmlspecialchars($_SESSION['rolle']) ?>)</p>
         <p><a href="logout.php">Logout</a></p>
+        <?php if (in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin'])): ?>
+            <p><a href="verwaltung.php">Zur Verwaltung</a></p>
+        <?php endif; ?>
     <?php else: ?>
         <p>Nicht angemeldet.</p>
         <p><a href="login.php">Login</a> | <a href="registrieren.php">Registrieren</a></p>
     <?php endif; ?>
 
-        <h2>Kategorien</h2>
+    <h2>Kategorien</h2>
     <ul>
         <?php foreach ($kategorien as $kategorie): ?>
             <li>
@@ -35,6 +37,6 @@ $kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetc
             </li>
         <?php endforeach; ?>
     </ul>
-    
+
 </body>
 </html>
