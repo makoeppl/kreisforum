@@ -2,7 +2,7 @@
 
 Webforum für die Herrenmannschaften mehrerer Amateur-Fußballvereine einer fiktiven Kreis-/Staffelverwaltung.
 Entstanden im IU-Modul DLBITPEWP01-01 „Projekt: Einstieg in die Web-Programmierung“.
-Schwerpunkte: Rollenkonzept (Gast, Mitglied, Vereinsvertreter, Moderator, Admin) und Sicherheit (Passwort-Hashing, Session-Management, Schutz vor XSS und SQL-Injection).
+Schwerpunkte: Rollenkonzept (Gast, Mitglied, Vereinsvertreter, Moderator, Admin) und Sicherheit (Passwort-Hashing, Session-Management, Schutz vor XSS, CSRF und SQL-Injection).
 
 > Alle Vereine, Personen und Inhalte sind frei erfunden und dienen nur zu Testzwecken. Bezüge zu realen Vereinen oder Personen sind nicht beabsichtigt.
 
@@ -19,7 +19,7 @@ Schwerpunkte: Rollenkonzept (Gast, Mitglied, Vereinsvertreter, Moderator, Admin)
 
 | Komponente | Wahl |
 |---|---|
-| Sprache | PHP 8 (ohne Framework, einfache MVC-Struktur) |
+| Sprache | PHP 8 (ohne Framework, seitenbasierte Struktur) |
 | Datenbank | SQLite über PDO |
 | Webserver | PHP-Built-in-Server (nur lokale Entwicklung) |
 | Frontend | HTML, CSS, wenig JavaScript |
@@ -128,7 +128,8 @@ kreisforum/
 │   ├── verwaltung.php       # Freischaltung (Moderator/Admin)
 │   └── css/style.css        # Design
 ├── config/
-│   └── database.php         # zentrale Datenbankverbindung (PDO)
+│   ├── database.php         # zentrale Datenbankverbindung (PDO)
+│   └── csrf.php             # CSRF-Token erzeugen und prüfen
 ├── database/
 │   ├── init.sql             # Tabellen und synthetische Testdaten
 │   └── setup.php            # erzeugt die Datenbank aus init.sql

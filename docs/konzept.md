@@ -103,18 +103,18 @@ Die Maßnahmen orientieren sich an den häufigsten Risiken für Webanwendungen l
 |---|---|---|---|
 | Passwort-Diebstahl bei Datenleck | Passwörter nur als Hash mit zufälligem Salt und absichtlich hohem Rechenaufwand speichern | `password_hash()` beim Speichern, `password_verify()` beim Login | Must |
 | SQL-Injection | SQL-Befehl und Nutzereingaben getrennt an die Datenbank senden | PDO mit Prepared Statements (`prepare()`, `execute()`) | Must |
-| Cross-Site Scripting (XSS) | Alle Nutzerdaten bei der Ausgabe entschärfen | `htmlspecialchars()` über Hilfsfunktion `e()` | Must |
-| Übernahme der Sitzung | Neue Session-ID nach dem Login, geschützte Cookies, Session beim Logout vollständig beenden | `session_regenerate_id(true)`, Cookie-Optionen `HttpOnly` und `SameSite`, `session_destroy()` | Must |
+| Cross-Site Scripting (XSS) | Alle Nutzerdaten bei der Ausgabe entschärfen | `htmlspecialchars()` direkt bei jeder dynamischen Ausgabe | Must |
+| Übernahme der Sitzung | Neue Session-ID nach dem Login, Session beim Logout vollständig beenden | `session_regenerate_id(true)` nach dem Login, `session_destroy()` beim Logout | Must |
 | Unberechtigte Aktionen | Bei jeder Aktion serverseitig prüfen, ob die Rolle sie ausführen darf | Rechteprüfung vor jeder Aktion, nicht nur Ausblenden von Buttons | Must |
-| Ungültige oder schädliche Eingaben | Pflichtfelder, Längen und Formate prüfen | Serverseitige Validierung, z. B. `trim()`, `mb_strlen()`, `filter_var()` | Must |
-| Cross-Site Request Forgery (CSRF) | Geheimes Zufallstoken in jedem Formular | `random_bytes()` erzeugen, in der Session speichern, mit `hash_equals()` prüfen | Must |
+| Ungültige oder schädliche Eingaben | Pflichtfelder und Längen prüfen | Serverseitige Validierung mit `trim()` und `mb_strlen()` | Must |
+| Cross-Site Request Forgery (CSRF) | Geheimes Zufallstoken in jedem Formular | `random_bytes()` erzeugen, in der Session speichern, mit `hash_equals()` bei jeder POST-Anfrage prüfen | Must |
 | Brute-Force beim Login | Fehlversuche begrenzen, z. B. kurze Sperre nach mehreren Fehlversuchen | Zähler für Fehlversuche pro Konto | Should |
-| Abgreifen von Daten während der Übertragung | Verschlüsselte Verbindung | HTTPS im Produktivbetrieb (lokal nicht erforderlich), Cookie-Option `Secure` | Ausblick |
+| Abgreifen von Daten während der Übertragung | Verschlüsselte Verbindung und geschützte Cookies | HTTPS im Produktivbetrieb (lokal nicht erforderlich), Cookie-Optionen `HttpOnly`, `SameSite` und `Secure` | Ausblick |
 | Erratene oder gestohlene Passwörter | Zweiter Faktor beim Login | Zwei-Faktor-Authentifizierung, vor allem für Moderator- und Admin-Konten | Won't |
 
 ### Begründete Abwägungen
 
-**CSRF:** Moderne Browser setzen `SameSite` inzwischen standardmäßig, wodurch das Risiko deutlich gesunken ist. Das Token wird trotzdem umgesetzt, da ältere Browser und Sonderfälle eine Lücke darstellen, besonders Aktionen von Moderatoren und Admins schützenswert sind und der Aufwand gering ist.
+**CSRF:** Moderne Browser setzen `SameSite` inzwischen standardmäßig, wodurch das Risiko gesunken ist. Das Token wird trotzdem umgesetzt, da ältere Browser und Sonderfälle eine Lücke darstellen, besonders Aktionen von Moderatoren und Admins schützenswert sind und der Aufwand gering ist.
 
 **Zwei-Faktor-Authentifizierung:** Sehr wirksam, aber für ein MVP zu aufwendig. Sie ist der naheliegende nächste Ausbauschritt.
 
@@ -158,7 +158,7 @@ Für eine lokale Entwicklungs- und Testumgebung reicht der Built-in-Server damit
 
 - **Betriebssystem:** Windows (privater Laptop und zusätzlicher PC)
 - **Laufzeitumgebung:** PHP 8 (konkret 8.5 auf dem Laptop, 8.6 auf dem PC), gestartet über den integrierten Webserver mit `php -S localhost:8000 -t public`. Beide Versionen sind kompatibel.
-- **Datenbank:** SQLite als einzelne Datei, die über ein Initialisierungsskript mit Tabellen und synthetischen Testdaten erzeugt wird
+- **Datenbank:** SQLite als einzelne Datei (`database/forum.sqlite`), die über ein Initialisierungsskript mit Tabellen und synthetischen Testdaten erzeugt wird
 - **Editor und Werkzeuge:** Visual Studio Code, Git und GitHub zur Versionsverwaltung, draw.io für Mockups und Diagramme
 - **Betrieb:** ausschließlich lokal (`localhost`), nicht aus dem Internet erreichbar
 
@@ -175,69 +175,70 @@ Die Ergebnisse werden mit Screenshots belegt und in den Anhang aufgenommen.
 
 ### Testtabelle
 
-| Nr. | Kategorie | Testfall | Erwartetes Ergebnis | Tatsächliches Ergebnis | Screenshot |
-|---|---|---|---|---|---|
-| 1 | Positiv | Registrierung mit gültigen Daten | Konto wird angelegt, Rolle „Mitglied“ | | |
-| 2 | Positiv | Login mit korrekten Daten | Anmeldung erfolgreich, Weiterleitung ins Forum | | |
-| 3 | Positiv | Vereinsvertreter erstellt ein Thema | Thema erscheint in der Kategorie | | |
-| 4 | Positiv | Eigenen Beitrag bearbeiten und löschen | Änderung bzw. Löschung wird übernommen | | |
-| 5 | Negativ | Login mit falschem Passwort | Fehlermeldung, kein Login | | |
-| 6 | Negativ | Gast versucht, einen Beitrag zu schreiben | Zugriff verweigert | | |
-| 7 | Negativ | Mitglied (nicht freigeschaltet) versucht zu schreiben | Zugriff verweigert | | |
-| 8 | Negativ | Nutzer versucht, einen fremden Beitrag zu löschen | Zugriff verweigert | | |
-| 9 | Sicherheit | `<script>`-Code in einem Beitrag | Code wird als Text angezeigt, nicht ausgeführt (XSS-Schutz) | | |
-| 10 | Sicherheit | SQL-Zeichen wie `' OR '1'='1` im Login | kein Login, Eingabe wird nur als Text behandelt (SQL-Injection-Schutz) | | |
+| Nr. | Kategorie | Testfall | Erwartetes Ergebnis |
+|---|---|---|---|
+| 1 | Positiv | Registrierung mit gültigen Daten | Konto wird angelegt, Rolle „Mitglied“ |
+| 2 | Positiv | Login mit korrekten Daten | Anmeldung erfolgreich, Weiterleitung ins Forum |
+| 3 | Positiv | Vereinsvertreter erstellt ein Thema | Thema erscheint in der Kategorie |
+| 4 | Positiv | Eigenen Beitrag bearbeiten und löschen | Änderung bzw. Löschung wird übernommen |
+| 5 | Negativ | Login mit falschem Passwort | Fehlermeldung, kein Login |
+| 6 | Negativ | Gast versucht, einen Beitrag zu schreiben | Zugriff verweigert |
+| 7 | Negativ | Mitglied (nicht freigeschaltet) versucht zu schreiben | Zugriff verweigert |
+| 8 | Negativ | Nutzer versucht, einen fremden Beitrag zu löschen | Zugriff verweigert |
+| 9 | Sicherheit | `<script>`-Code in einem Beitrag | Code wird als Text angezeigt, nicht ausgeführt (XSS-Schutz) |
+| 10 | Sicherheit | SQL-Zeichen wie `' OR '1'='1` im Login | kein Login, Eingabe wird nur als Text behandelt (SQL-Injection-Schutz) |
+| 11 | Sicherheit | POST-Formular ohne gültiges CSRF-Token absenden | Anfrage wird mit Status 403 abgewiesen (CSRF-Schutz) |
 
 ## Architektur
 
-Die Anwendung ist nach dem MVC-Muster (Model-View-Controller) aufgebaut. Dadurch ist der Code klar in drei Zuständigkeiten getrennt: Datenzugriff, Darstellung und Steuerung.
+Die Anwendung folgt einer **seitenbasierten Architektur**. Jede Funktion des Forums ist in einer eigenen PHP-Seite im Ordner `public/` abgebildet (z. B. `login.php`, `thema.php`, `verwaltung.php`), die sowohl die Verarbeitung der Anfrage als auch die Ausgabe des HTML übernimmt.
 
-### Aufbau
-
-- **Model:** zuständig für die Datenbankzugriffe (Lesen und Schreiben über PDO).
-- **View:** zuständig für die Darstellung, also das HTML, das der Nutzer im Browser sieht.
-- **Controller:** steuert den Ablauf, prüft die Rechte, holt beim Model die Daten und übergibt sie an die View.
+Die ursprünglich angedachte strikte Trennung nach dem MVC-Muster (Model-View-Controller) wurde bewusst nicht umgesetzt: Für den Umfang des MVP hätte sie einen unverhältnismäßigen Strukturaufwand bedeutet, und die grundlegenden Abläufe sollten im Rahmen des Lernziels selbst nachvollzogen werden. Wiederkehrende Bestandteile werden stattdessen zentral ausgelagert – die Datenbankverbindung in `config/database.php`, die CSRF-Funktionen in `config/csrf.php` und das Design in einer zentralen CSS-Datei.
 
 ### Ordnerstruktur
 
 ```
 kreisforum/
-├── public/              Einziger vom Browser erreichbarer Ordner
-│   ├── index.php            Einstiegspunkt jeder Anfrage
-│   └── css/                 Stylesheets
-├── app/
-│   ├── controllers/         Steuerung der Abläufe
-│   ├── models/              Datenbankzugriffe
-│   └── views/               HTML-Seiten
+├── public/              Einziger vom Browser erreichbarer Ordner (Document Root)
+│   ├── index.php            Startseite mit Kategorien
+│   ├── registrieren.php     Registrierung
+│   ├── login.php            Login
+│   ├── logout.php           Logout
+│   ├── kategorie.php        Themen einer Kategorie
+│   ├── thema.php            Thema mit Beiträgen
+│   ├── neues_thema.php      Thema erstellen
+│   ├── beitrag_bearbeiten.php  Beitrag bearbeiten
+│   ├── verwaltung.php       Freischaltung (Moderator/Admin)
+│   └── css/style.css        Design
 ├── config/
-│   └── database.php         Datenbankverbindung
+│   ├── database.php         zentrale Datenbankverbindung (PDO)
+│   └── csrf.php             CSRF-Token erzeugen und prüfen
 ├── database/
-│   └── init.sql             Tabellen und synthetische Testdaten
-├── docs/
+│   ├── init.sql             Tabellen und synthetische Testdaten
+│   └── setup.php            erzeugt die Datenbank aus init.sql
+├── docs/                    Konzept, Umsetzung, Diagramme, Mockups, Screenshots
 └── README.md
 ```
 
-Hinweis: Diese Struktur ist das Zielbild. Sie wird im Verlauf der Umsetzung schrittweise angelegt. Bislang besteht der Ordner `database/`; die übrigen Ordner folgen mit den jeweiligen Bausteinen.
+Code und Datenbank liegen bewusst außerhalb von `public/`, damit sie nicht direkt über den Browser abrufbar sind.
 
 ### Ablauf einer Anfrage
 
-1. Der Browser ruft `index.php` auf. Alle Anfragen laufen über diese zentrale Datei.
-2. `index.php` erkennt die gewünschte Aktion und ruft den passenden Controller auf.
-3. Der Controller prüft zuerst serverseitig, ob der Nutzer angemeldet ist und ob seine Rolle die Aktion ausführen darf. Fehlt das Recht, wird abgebrochen.
-4. Ist der Zugriff erlaubt, fragt der Controller das Model nach den benötigten Daten.
-5. Das Model holt die Daten per PDO aus der SQLite-Datenbank.
-6. Der Controller übergibt die Daten an die View.
-7. Die View erzeugt das HTML, das der Browser anzeigt.
+1. Der Browser ruft eine Seite im Ordner `public/` auf (z. B. `thema.php`).
+2. Die Seite prüft serverseitig anhand der in der Session gespeicherten Rolle, ob der Nutzer die gewünschte Aktion ausführen darf. Fehlt das Recht, wird der Vorgang abgebrochen bzw. weitergeleitet.
+3. Bei schreibenden Anfragen (POST) wird zusätzlich das CSRF-Token zentral über `config/csrf.php` geprüft.
+4. Ist der Zugriff erlaubt, erfolgt der Datenbankzugriff über die zentrale PDO-Verbindung (`config/database.php`) mit Prepared Statements.
+5. Das Ergebnis wird als HTML ausgegeben, wobei dynamische Inhalte mit `htmlspecialchars()` maskiert werden.
 
-Die Rechteprüfung liegt bewusst im Controller und nicht in der Datenbank: Die Datenbank liefert nur Daten, während der Controller über die Zugriffsrechte entscheidet.
+Die Rechteprüfung liegt bewusst in der jeweiligen Seite und nicht in der Datenbank: Die Datenbank liefert nur Daten, während die serverseitige Prüfung über die Zugriffsrechte entscheidet.
 
 ### Qualitätskriterien
 
 **Wartbarkeit**
-Durch die MVC-Trennung ist sofort erkennbar, wo ein Fehler liegt. Bei einer falschen Anzeige muss es die View sein, bei falschen Daten das Model, und bei einem falschen Ablauf der Controller. So lässt sich klar unterscheiden und ein Fehler schnell ausfindig machen und beheben.
+Durch die klare Ordnerstruktur, die zentrale Datenbankverbindung, das zentrale Stylesheet und die Abbildung jeder Funktion in einer eigenen Seite lassen sich Fehler leicht lokalisieren, und Änderungen müssen jeweils nur an einer Stelle vorgenommen werden.
 
 **Sicherheit**
-In erster Linie kann nur der Ordner `public/` über den Browser aufgerufen werden. Die Datenbank und der Code selbst liegen außerhalb und sind somit nicht direkt abrufbar. Zusätzlich prüft der Controller bei jeder Aktion serverseitig, ob die Rolle des Nutzers diese Aktion ausführen darf. Dadurch wird der Zugriff von außen begrenzt und gleichzeitig im Inneren über die Rechte entschieden.
+Nur der Ordner `public/` ist über den Browser erreichbar; Datenbank und Code liegen außerhalb. Zusätzlich greifen bei jeder Anfrage die serverseitige Rechteprüfung, Prepared Statements, die Maskierung mit `htmlspecialchars()` und bei schreibenden Anfragen die CSRF-Token-Prüfung.
 
 **Performance**
-Für die kleine Nutzerzahl ist SQLite mit seiner lokalen Datei vollkommen ausreichend. Außerdem begrenzt die seitenweise Anzeige (Pagination) die Menge der Beiträge, die pro Seite geladen werden, sodass selbst lange Themen schnell bleiben. Bei stark steigender Nutzerzahl wäre ein Wechsel auf MySQL oder PostgreSQL sinnvoll, der durch die Nutzung von PDO mit wenig Aufwand möglich ist.
+Für die geringe Nutzerzahl ist SQLite mit seiner lokalen Datei vollkommen ausreichend, und die schlanke Struktur ohne Framework-Overhead hält die Auslieferung schnell. Für größere Datenmengen ist eine seitenweise Anzeige (Pagination) als Ausbaustufe vorgesehen; ein Wechsel auf MySQL oder PostgreSQL wäre durch die Nutzung von PDO mit wenig Aufwand möglich.

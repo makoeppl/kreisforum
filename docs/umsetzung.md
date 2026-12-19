@@ -75,12 +75,6 @@
 - Unterschied === (streng vergleichen) vs = (zuweisen); || (oder) vs && (und)
 - isset() prüft, ob ein Wert in der Session vorhanden ist
 
-## 29.11.2026 – Login, Logout, Session
-- login.php: Nutzer über Benutzernamen holen, password_verify, Session starten, session_regenerate_id, Rolle/id/Name in Session
-- logout.php: session_destroy
-- index.php zeigt Login-Status
-- Neutrale Fehlermeldung beim Login (verrät nicht, ob Name existiert)
-
 ## 30.11.2026 – Anzeige (Baustein 4)
 - index.php listet Kategorien (query/fetchAll, foreach, Link mit id)
 - kategorie.php zeigt Themen einer Kategorie (Parameter aus $_GET, (int)-Cast, Leer-Fall)
@@ -125,6 +119,8 @@
 - Token-Feld in alle POST-Formulare: login, registrieren, neues_thema,
   thema (Antwort + Löschen), beitrag_bearbeiten, verwaltung
 - csrf_pruefen() in jeden POST-Block (bei thema in beide)
+- Architektur-/Ablaufdiagramm erstellt (docs/diagramme):
+  Browser → Seite in public/ → Rechteprüfung → CSRF-Prüfung → PDO → forum.sqlite → HTML-Ausgabe
 
 ### Entscheidungen
 - Token pro Session, Vergleich mit hash_equals() (zeitkonstant, statt ==)
