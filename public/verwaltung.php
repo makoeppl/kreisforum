@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/csrf.php';
 
 // Nur Moderatoren und Admins dürfen diese Seite sehen
 if (!isset($_SESSION['rolle']) || !in_array($_SESSION['rolle'], ['moderator', 'admin'])) {
@@ -12,6 +13,7 @@ $pdo = getDbVerbindung();
 
 // Freischaltung verarbeiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['freischalten'])) {
+    csrf_pruefen();
     $userId = (int) $_POST['user_id'];
     $stmt = $pdo->prepare("UPDATE users SET rolle = 'vereinsvertreter' WHERE id = ? AND rolle = 'mitglied'");
     $stmt->execute([$userId]);
@@ -51,6 +53,7 @@ $mitglieder = $pdo->query("SELECT id, benutzername, verein FROM users WHERE roll
                     <td><?= htmlspecialchars($mitglied['verein']) ?></td>
                     <td>
                         <form method="post" action="verwaltung.php">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
                             <input type="hidden" name="user_id" value="<?= (int) $mitglied['id'] ?>">
                             <button type="submit" name="freischalten">Freischalten</button>
                         </form>

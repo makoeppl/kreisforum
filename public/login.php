@@ -1,10 +1,12 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/csrf.php';
 
 $fehler = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_pruefen();
     $benutzername = trim($_POST['benutzername'] ?? '');
     $passwort     = $_POST['passwort'] ?? '';
 
@@ -49,6 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" action="login.php">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
+    <p>
         <p>
             <label>Benutzername:<br>
                 <input type="text" name="benutzername" required>

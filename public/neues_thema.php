@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/csrf.php';
 
 $kategorieId = (int) ($_GET['id'] ?? 0);
 
@@ -23,6 +24,7 @@ if (!$kategorie) {
 $fehler = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_pruefen();
     $titel = trim($_POST['titel'] ?? '');
 
     if ($titel === '') {
@@ -54,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" action="neues_thema.php?id=<?= (int) $kategorieId ?>">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
         <p>
             <label>Titel:<br>
                 <input type="text" name="titel" required>

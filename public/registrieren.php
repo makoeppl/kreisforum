@@ -1,10 +1,12 @@
 <?php
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/csrf.php';
 
 $fehler = '';
 $erfolg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_pruefen();
     $benutzername = trim($_POST['benutzername'] ?? '');
     $passwort     = $_POST['passwort'] ?? '';
     $verein       = trim($_POST['verein'] ?? '');
@@ -55,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" action="registrieren.php">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
         <p>
             <label>Benutzername:<br>
                 <input type="text" name="benutzername" required>

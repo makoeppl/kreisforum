@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/csrf.php';
 
 $themaId = (int) ($_GET['id'] ?? 0);
 
@@ -29,6 +30,7 @@ $fehler = '';
 
 // Neuen Beitrag speichern
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inhalt']) && isset($_SESSION['user_id'])) {
+    csrf_pruefen();
     $inhalt = trim($_POST['inhalt'] ?? '');
     if ($inhalt === '') {
         $fehler = 'Bitte einen Text eingeben.';
@@ -42,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inhalt']) && isset($_
 
 // Beitrag löschen
 if (isset($_POST['loeschen']) && isset($_SESSION['user_id'])) {
+    csrf_pruefen();
     $beitragId = (int) $_POST['beitrag_id'];
     $stmt = $pdo->prepare('SELECT user_id FROM posts WHERE id = ?');
     $stmt->execute([$beitragId]);
@@ -95,6 +98,7 @@ if (isset($_POST['loeschen']) && isset($_SESSION['user_id'])) {
                         <a href="beitrag_bearbeiten.php?id=<?= (int) $beitrag['id'] ?>">Bearbeiten</a>
                     </p>
                     <form method="post" action="thema.php?id=<?= (int) $themaId ?>" style="margin-top:4px;">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
                         <input type="hidden" name="beitrag_id" value="<?= (int) $beitrag['id'] ?>">
                         <button type="submit" name="loeschen"
                                 onclick="return confirm('Beitrag wirklich löschen?');">
@@ -114,6 +118,7 @@ if (isset($_POST['loeschen']) && isset($_SESSION['user_id'])) {
         <?php endif; ?>
 
         <form method="post" action="thema.php?id=<?= (int) $themaId ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
             <p>
                 <textarea name="inhalt" rows="4" required></textarea>
             </p>

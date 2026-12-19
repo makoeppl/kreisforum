@@ -116,3 +116,20 @@
 - UPDATE als vierter SQL-Grundbefehl (zusammen mit SELECT, INSERT, DELETE = CRUD)
 - in_array zur Prüfung, ob die Rolle in einer erlaubten Liste steht
 - CSS-Grundlagen: Selektor und Eigenschaften, Klassen (.kopf, .beitrag) müssen im HTML gesetzt werden
+
+## 19.12.2026 – CSRF-Schutz nachgerüstet
+
+### Gebaut
+- Zentrale config/csrf.php mit csrf_token() und csrf_pruefen()
+- Session-Start zentral in csrf.php (session_status-Prüfung gegen Doppelstart)
+- Token-Feld in alle POST-Formulare: login, registrieren, neues_thema,
+  thema (Antwort + Löschen), beitrag_bearbeiten, verwaltung
+- csrf_pruefen() in jeden POST-Block (bei thema in beide)
+
+### Entscheidungen
+- Token pro Session, Vergleich mit hash_equals() (zeitkonstant, statt ==)
+- Prüfung zentral ausgelagert statt pro Seite dupliziert
+
+### Gelernt
+- CSRF als dritte Säule neben XSS und SQL-Injection (Aufgabenstellung)
+- Gegentest über Entwicklertools: Token entfernt → 403 statt Aktion

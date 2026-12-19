@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/csrf.php';
 
 // Nur eingeloggte Nutzer
 if (!isset($_SESSION['user_id'])) {
@@ -36,6 +37,7 @@ $fehler = '';
 
 // Speichern, wenn das Formular abgeschickt wurde
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_pruefen();
     $inhalt = trim($_POST['inhalt'] ?? '');
 
     if ($inhalt === '') {
@@ -67,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" action="beitrag_bearbeiten.php?id=<?= (int) $beitragId ?>">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
         <p>
             <textarea name="inhalt" rows="5" required><?= htmlspecialchars($beitrag['inhalt']) ?></textarea>
         </p>
