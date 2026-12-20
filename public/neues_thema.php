@@ -2,11 +2,18 @@
 session_start();
 require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../config/csrf.php';
+require_once __DIR__ . '/../config/rechte.php';
 
 $kategorieId = (int) ($_GET['id'] ?? 0);
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
+    exit;
+}
+
+// Nur freigeschaltete Nutzer (Vereinsvertreter, Moderator, Admin) dürfen Themen anlegen
+if (!darfSchreiben()) {
+    header('Location: kategorie.php?id=' . $kategorieId);
     exit;
 }
 
@@ -29,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($titel === '') {
         $fehler = 'Bitte einen Titel eingeben.';
+    } elseif (mb_strlen($titel) > 120) {
+        $fehler = 'Der Titel darf höchstens 120 Zeichen lang sein.';
     } else {
         $stmt = $pdo->prepare('INSERT INTO topics (titel, category_id, user_id) VALUES (?, ?, ?)');
         $stmt->execute([$titel, $kategorieId, $_SESSION['user_id']]);
@@ -59,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
         <p>
             <label>Titel:<br>
-                <input type="text" name="titel" required>
+                <input type="text" name="titel" maxlength="120" required>
             </label>
         </p>
         <p>

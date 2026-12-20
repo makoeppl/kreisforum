@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/rechte.php';
 
 $kategorieId = (int) ($_GET['id'] ?? 0);
 
@@ -33,8 +34,10 @@ $themen = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <h1><?= htmlspecialchars($kategorie['name']) ?></h1>
 
-    <?php if (isset($_SESSION['user_id'])): ?>
+    <?php if (darfSchreiben()): ?>
         <p><a href="neues_thema.php?id=<?= (int) $kategorieId ?>">+ Neues Thema erstellen</a></p>
+    <?php elseif (isset($_SESSION['user_id'])): ?>
+        <p>Neue Themen können nach der Freischaltung durch einen Moderator erstellt werden.</p>
     <?php endif; ?>
 
     <?php if (count($themen) === 0): ?>
