@@ -2,6 +2,7 @@
 session_start();
 require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../config/csrf.php';
+require_once __DIR__ . '/../config/rechte.php';
 
 // Nur eingeloggte Nutzer
 if (!isset($_SESSION['user_id'])) {
@@ -24,11 +25,9 @@ if (!$beitrag) {
     exit;
 }
 
-// Rechteprüfung: nur eigener Beitrag oder Moderator/Admin
-$istEigener   = ($beitrag['user_id'] == $_SESSION['user_id']);
-$istModerator = in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin']);
-
-if (!$istEigener && !$istModerator) {
+// Rechteprüfung: Nur der Verfasser darf seinen Beitrag bearbeiten.
+// Moderatoren dürfen fremde Beiträge löschen, aber nicht verändern.
+if (!istVerfasser((int) $beitrag['user_id']) || !darfSchreiben()) {
     header('Location: thema.php?id=' . $beitrag['topic_id']);
     exit;
 }
@@ -71,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="post" action="beitrag_bearbeiten.php?id=<?= (int) $beitragId ?>">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
         <p>
-            <textarea name="inhalt" rows="5" required><?= htmlspecialchars($beitrag['inhalt']) ?></textarea>
+            <textarea name="inhalt" rows="5" required aria-label="Beitragstext"><?= htmlspecialchars($beitrag['inhalt']) ?></textarea>
         </p>
         <p>
             <button type="submit">Änderungen speichern</button>
