@@ -19,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user && password_verify($passwort, $user['passwort_hash'])) {
-            session_start();
             session_regenerate_id(true);
             $_SESSION['user_id']      = $user['id'];
             $_SESSION['benutzername'] = $user['benutzername'];
@@ -51,8 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" action="login.php">
-    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
-    <p>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
         <p>
             <label>Benutzername:<br>
                 <input type="text" name="benutzername" required>
