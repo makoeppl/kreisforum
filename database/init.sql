@@ -35,6 +35,6 @@ INSERT INTO categories (name) VALUES ('Schiedsrichter');
 INSERT INTO categories (name) VALUES ('Sportstätten');
 INSERT INTO categories (name) VALUES ('Mitteilungen');
 
-INSERT INTO users (benutzername, passwort_hash, rolle, verein) VALUES ('admin_kreis', '$2y$12$NAiUZ9iqUCb0uGW.Wevjs09KKCA0jVLc2UKFt0CCPdmERqd02RpSa', 'admin', 'Kreisverwaltung');
+INSERT INTO users (benutzername, passwort_hash, rolle, verein) VALUES ('admin_kreis', '$2y$12$4DQgIxdIx/I0eCdyQmhzC.uS8LXOIJwOnwA53JvyfCmBb1bn6PVCi', 'admin', 'Kreisverwaltung');
 INSERT INTO users (benutzername, passwort_hash, rolle, verein) VALUES ('mod_staffel', '$2y$12$ILtgurNZ7xjmjpJi4kVRR.1w9QsnoBBsp464aWCZMUGfwP8KlbYyC', 'moderator', 'Staffelleitung');
 INSERT INTO users (benutzername, passwort_hash, rolle, verein) VALUES ('sv_nord', '$2y$12$MR.qreS/pXprt0VPP4cNp.6bWAK7mmO/crgdDKT0F22E42sG1yFFm', 'vereinsvertreter', 'SV Nord');
