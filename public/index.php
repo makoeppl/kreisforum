@@ -1,6 +1,7 @@
 <?php
 session_start();
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/rechte.php';
 
 // Alle Kategorien aus der Datenbank holen
 $pdo = getDbVerbindung();
@@ -19,7 +20,7 @@ $kategorien = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetc
             Angemeldet als <strong><?= htmlspecialchars($_SESSION['benutzername']) ?></strong>
             (<?= htmlspecialchars($_SESSION['rolle']) ?>)
             &nbsp;·&nbsp; <a href="logout.php">Logout</a>
-            <?php if (in_array($_SESSION['rolle'] ?? '', ['moderator', 'admin'])): ?>
+            <?php if (darfModerieren()): ?>
                 &nbsp;·&nbsp; <a href="verwaltung.php">Verwaltung</a>
             <?php endif; ?>
         <?php else: ?>

@@ -2,9 +2,10 @@
 session_start();
 require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../config/csrf.php';
+require_once __DIR__ . '/../config/rechte.php';
 
 // Nur Moderatoren und Admins dürfen diese Seite sehen
-if (!isset($_SESSION['rolle']) || !in_array($_SESSION['rolle'], ['moderator', 'admin'])) {
+if (!darfModerieren()) {
     header('Location: index.php');
     exit;
 }
