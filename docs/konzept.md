@@ -29,6 +29,8 @@ Typische Themen sind:
 | Thema / Beitrag erstellen | – | – | ✓ | ✓ | ✓ |
 | Eigene Beiträge bearbeiten/löschen | – | – | ✓ | ✓ | ✓ |
 | Fremde Beiträge löschen | – | – | – | ✓ | ✓ |
+| Eigenen Thementitel bearbeiten | – | – | ✓ | ✓ | ✓ |
+| Thema löschen (mit allen Beiträgen) | – | – | – | ✓ | ✓ |
 | Thema sperren | – | – | – | ✓ | ✓ |
 | Nutzer freischalten | – | – | – | ✓ | ✓ |
 | Rollen vergeben, Nutzer sperren | – | – | – | – | ✓ |
@@ -40,7 +42,7 @@ Nicht jeder, der sich registriert, soll sofort im Namen eines Vereins schreiben 
 
 1. Eine Person registriert sich und gibt dabei an, zu welchem Verein sie gehört. Sie ist zunächst **Mitglied** und kann nur mitlesen.
 2. Ein Moderator oder Admin prüft, ob die Angaben plausibel sind.
-3. Passt alles, wird die Person zum **Vereinsvertreter** und darf ab sofort Themen und Beiträge verfassen.
+3. Passt alles, wird die Person zum **Vereinsvertreter** und darf nach der nächsten Anmeldung Themen  und Beiträge verfassen.
 
 ## Entscheidungen
 
@@ -68,14 +70,14 @@ Die Funktionen wurden nach der MoSCoW-Methode priorisiert. **Must** umfasst alle
 - Registrierung
 - Login und Logout
 - Kategorien und Themen anzeigen
-- Thema erstellen
+- Thema erstellen, eigenen Titel bearbeiten, Themen löschen (Moderation)
 - Beitrag erstellen
 - Eigene Beiträge bearbeiten und löschen
 - Nutzer freischalten oder ablehnen (Verwaltungsfunktion)
 
 ### Should – wichtig, wird nach dem Must umgesetzt
 - Eigenes Passwort ändern
-- Fremde Beiträge löschen – damit Moderatoren bei unpassenden Inhalten eingreifen können
+- Fremde Beiträge löschen – damit Moderatoren bei unpassenden Inhalten eingreifen können (umgesetzt) 
 - Themen als öffentlich oder intern kennzeichnen – Grundlage für den Unterschied zwischen Gast und Mitglied
 - Seitenweise Anzeige bei vielen Beiträgen – damit lange Themen übersichtlich und schnell bleiben
 - Rollen vergeben und Nutzer sperren
@@ -188,12 +190,17 @@ Die Ergebnisse werden mit Screenshots belegt und in den Anhang aufgenommen.
 | 9 | Sicherheit | `<script>`-Code in einem Beitrag | Code wird als Text angezeigt, nicht ausgeführt (XSS-Schutz) |
 | 10 | Sicherheit | SQL-Zeichen wie `' OR '1'='1` im Login | kein Login, Eingabe wird nur als Text behandelt (SQL-Injection-Schutz) |
 | 11 | Sicherheit | POST-Formular ohne gültiges CSRF-Token absenden | Anfrage wird mit Status 403 abgewiesen (CSRF-Schutz) |
+| 12 | Negativ | Mitglied ruft `neues_thema.php` direkt per URL auf | Weiterleitung, kein Thema angelegt |
+| 13 | Negativ | Moderator ruft die Bearbeiten-Seite eines fremden Beitrags per URL auf | Weiterleitung, Beitrag unverändert |
+| 14 | Positiv | Verfasser ändert den Titel seines Themas | neuer Titel wird angezeigt |
+| 15 | Positiv | Moderator löscht ein Thema | Thema und zugehörige Beiträge sind entfernt |
+| 16 | Positiv | Freigeschaltetes Mitglied meldet sich neu an und antwortet | Beitrag erscheint; neue Rechte gelten nach der nächsten Anmeldung |
 
 ## Architektur
 
 Die Anwendung folgt einer **seitenbasierten Architektur**. Jede Funktion des Forums ist in einer eigenen PHP-Seite im Ordner `public/` abgebildet (z. B. `login.php`, `thema.php`, `verwaltung.php`), die sowohl die Verarbeitung der Anfrage als auch die Ausgabe des HTML übernimmt.
 
-Die ursprünglich angedachte strikte Trennung nach dem MVC-Muster (Model-View-Controller) wurde bewusst nicht umgesetzt: Für den Umfang des MVP hätte sie einen unverhältnismäßigen Strukturaufwand bedeutet, und die grundlegenden Abläufe sollten im Rahmen des Lernziels selbst nachvollzogen werden. Wiederkehrende Bestandteile werden stattdessen zentral ausgelagert – die Datenbankverbindung in `config/database.php`, die CSRF-Funktionen in `config/csrf.php` und das Design in einer zentralen CSS-Datei.
+Die ursprünglich angedachte strikte Trennung nach dem MVC-Muster (Model-View-Controller) wurde bewusst nicht umgesetzt: Für den Umfang des MVP hätte sie einen unverhältnismäßigen Strukturaufwand bedeutet, und die grundlegenden Abläufe sollten im Rahmen des Lernziels selbst nachvollzogen werden. Wiederkehrende Bestandteile werden stattdessen zentral ausgelagert – die Datenbankverbindung in `config/database.php`, die CSRF-Funktionen in `config/csrf.php`, die Rechteprüfung in `config/rechte.php` und das Design in einer zentralen CSS-Datei.
 
 ### Ordnerstruktur
 
@@ -206,16 +213,19 @@ kreisforum/
 │   ├── logout.php           Logout
 │   ├── kategorie.php        Themen einer Kategorie
 │   ├── thema.php            Thema mit Beiträgen
+│   ├── thema_bearbeiten.php Thementitel bearbeiten
 │   ├── neues_thema.php      Thema erstellen
 │   ├── beitrag_bearbeiten.php  Beitrag bearbeiten
 │   ├── verwaltung.php       Freischaltung (Moderator/Admin)
 │   └── css/style.css        Design
 ├── config/
 │   ├── database.php         zentrale Datenbankverbindung (PDO)
-│   └── csrf.php             CSRF-Token erzeugen und prüfen
+│   ├── csrf.php             CSRF-Token erzeugen und prüfen
+│   └── rechte.php           zentrale Rechteprüfung (wer darf schreiben, wer moderieren)
 ├── database/
 │   ├── init.sql             Tabellen und synthetische Testdaten
-│   └── setup.php            erzeugt die Datenbank aus init.sql
+│   ├── setup.php            erzeugt die Datenbank aus init.sql
+│   └── check.php            gibt Kategorien und Nutzer zur Kontrolle aus
 ├── docs/                    Konzept, Umsetzung, Diagramme, Mockups, Screenshots
 └── README.md
 ```
@@ -230,12 +240,12 @@ Code und Datenbank liegen bewusst außerhalb von `public/`, damit sie nicht dire
 4. Ist der Zugriff erlaubt, erfolgt der Datenbankzugriff über die zentrale PDO-Verbindung (`config/database.php`) mit Prepared Statements.
 5. Das Ergebnis wird als HTML ausgegeben, wobei dynamische Inhalte mit `htmlspecialchars()` maskiert werden.
 
-Die Rechteprüfung liegt bewusst in der jeweiligen Seite und nicht in der Datenbank: Die Datenbank liefert nur Daten, während die serverseitige Prüfung über die Zugriffsrechte entscheidet.
+Welche Rolle was darf, steht zentral in `config/rechte.php`. Jede Seite ruft diese Prüfung serverseitig auf, bevor sie Daten liest oder schreibt.
 
 ### Qualitätskriterien
 
 **Wartbarkeit**
-Durch die klare Ordnerstruktur, die zentrale Datenbankverbindung, das zentrale Stylesheet und die Abbildung jeder Funktion in einer eigenen Seite lassen sich Fehler leicht lokalisieren, und Änderungen müssen jeweils nur an einer Stelle vorgenommen werden.
+Durch die klare Ordnerstruktur, die zentrale Datenbankverbindung, das zentrale Stylesheet und die Abbildung jeder Funktion in einer eigenen Seite lassen sich Fehler leicht lokalisieren, und Änderungen müssen jeweils nur an einer Stelle vorgenommen werden. Der Kopfbereich steht noch in jeder Seite; eine gemeinsame Include-Datei ist als Ausbaustufe vorgesehen.
 
 **Sicherheit**
 Nur der Ordner `public/` ist über den Browser erreichbar; Datenbank und Code liegen außerhalb. Zusätzlich greifen bei jeder Anfrage die serverseitige Rechteprüfung, Prepared Statements, die Maskierung mit `htmlspecialchars()` und bei schreibenden Anfragen die CSRF-Token-Prüfung.

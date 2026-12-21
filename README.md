@@ -10,9 +10,9 @@ Schwerpunkte: Rollenkonzept (Gast, Mitglied, Vereinsvertreter, Moderator, Admin)
 
 - Registrierung, Login und Logout
 - Kategorien und Themen anzeigen
-- Themen erstellen
-- Beiträge erstellen, anzeigen, bearbeiten und löschen
-- Rollenbasierte Rechte (nur eigene oder moderierte Beiträge bearbeiten/löschen)
+- Themen erstellen, eigene Thementitel bearbeiten, Themen löschen (Moderator/Admin)
+- Beiträge erstellen und anzeigen, eigene Beiträge bearbeiten, Beiträge löschen (eigene bzw. als Moderator/Admin)
+- Rollenbasierte Rechte zentral in `config/rechte.php`: Schreiben erst nach der Freischaltung, fremde Inhalte werden nur gelöscht, nie verändert
 - Freischaltung neuer Mitglieder durch Moderatoren und Admins
 
 ## Technologie
@@ -86,7 +86,8 @@ cd C:\dev\kreisforum
 php database/setup.php
 ```
 
-Dadurch entsteht die Datei `database/forum.sqlite` mit allen Tabellen, vier Kategorien und drei vordefinierten Testnutzern.
+Zum Zurücksetzen `database\forum.sqlite` löschen und `php database/setup.php` erneut ausführen. Das Skript bricht ab, wenn die Tabellen schon existieren.
+
 
 ## Starten
 
@@ -110,7 +111,7 @@ Alle vordefinierten Nutzer verwenden das Passwort `test1234`:
 | mod_staffel | moderator | Staffelleitung |
 | sv_nord | vereinsvertreter | SV Nord |
 
-Neu registrierte Nutzer erhalten zunächst die Rolle „mitglied“ und müssen von einem Moderator oder Admin freigeschaltet werden.
+Neu registrierte Nutzer erhalten zunächst die Rolle „mitglied“ und müssen von einem Moderator oder Admin freigeschaltet werden. Nach der Freischaltung muss sich das Mitglied neu anmelden, weil die Rolle beim Login in die Session übernommen wird.
 
 ## Projektstruktur
 
@@ -123,20 +124,22 @@ kreisforum/
 │   ├── logout.php           # Logout
 │   ├── kategorie.php        # Themen einer Kategorie
 │   ├── thema.php            # Thema mit Beiträgen
+│   ├── thema_bearbeiten.php # Thementitel bearbeiten
 │   ├── neues_thema.php      # Thema erstellen
 │   ├── beitrag_bearbeiten.php  # Beitrag bearbeiten
 │   ├── verwaltung.php       # Freischaltung (Moderator/Admin)
 │   └── css/style.css        # Design
 ├── config/
 │   ├── database.php         # zentrale Datenbankverbindung (PDO)
-│   └── csrf.php             # CSRF-Token erzeugen und prüfen
+│   ├── csrf.php             # CSRF-Token erzeugen und prüfen
+│   └── rechte.php           # zentrale Rechteprüfung (wer darf schreiben, wer moderieren)
 ├── database/
 │   ├── init.sql             # Tabellen und synthetische Testdaten
-│   └── setup.php            # erzeugt die Datenbank aus init.sql
+│   ├── setup.php            # erzeugt die Datenbank aus init.sql
+│   └── check.php            # gibt Kategorien und Nutzer zur Kontrolle aus
 ├── docs/                    # Konzept, Umsetzung, Diagramme, Mockups, Screenshots
 ├── .gitignore               # schließt u. a. die SQLite-Datenbank aus
 └── README.md
-```
 
 Code und Datenbank liegen bewusst außerhalb von `public/`, damit sie nicht direkt über den Browser abrufbar sind.
 

@@ -4,8 +4,8 @@ Zitierstil: APA 7 nach IU-Zitierleitfaden. Internetquellen (php.net, OWASP) OHNE
 Stack Overflow / Blogs / Tutorials / KI-Ausgaben NICHT als Quelle.
 
 ## Zitierte Quellen (finaler Stand)
-- The PHP Documentation Group (o. J.), PHP-Handbuch – Sprache, PDO, htmlspecialchars, password_hash/verify, Sessions (offizielle Doku)
-- OWASP (o. J.), Authorization Cheat Sheet – Least Privilege / Rollenkonzept (Industriestandard)
+- The PHP Documentation Group (n.d.-a, n.d.-b, n.d.-c), PHP-Handbuch – htmlspecialchars, PHP Data Objects, Was ist PHP und was kann es? (offizielle Doku)
+- Open Worldwide Application Security Project [OWASP] (n.d.), Authorization Cheat Sheet – Least Privilege / Rollenkonzept (Industriestandard)
 - Beneken, Hummel & Kucich (2022) – YAGNI, agiles Vorgehen (Fachbuch)
 - Meinel & Sack (2012) – Client-Server-Prinzip, HTTP-/Web-Grundlagen (Fachbuch)
 - Ullenboom (2020) – Java als General-Purpose-Sprache, Eignung für kleine/webnahe Projekte (Fachbuch)

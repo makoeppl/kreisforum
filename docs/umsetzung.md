@@ -129,3 +129,36 @@
 ### Gelernt
 - CSRF als dritte Säule neben XSS und SQL-Injection (Aufgabenstellung)
 - Gegentest über Entwicklertools: Token entfernt → 403 statt Aktion
+
+## 21.12.2026 – Korrektur nach der Endprüfung: Rechtelücken geschlossen, Themen bearbeiten und löschen
+
+### Befund
+- Bei einer KI-gestützten Endprüfung am 19.12.2026 fiel auf: neues_thema.php und thema.php prüften nur den Login, nicht die Rolle. Nicht freigeschaltete Mitglieder konnten Themen und Beiträge anlegen.
+- Moderatoren konnten fremde Beiträge umschreiben – Widerspruch zur Konzeptentscheidung „fremde Beiträge nur löschen“.
+- Themen ließen sich weder bearbeiten noch löschen.
+- Der Passwort-Hash von admin_kreis passte nicht zu test1234.
+- csrf_pruefen() ließ Anfragen durch, wenn in der Session noch kein Token lag.
+
+### Gebaut
+- config/rechte.php: zentrale Rechteprüfung (darfSchreiben, darfModerieren, istVerfasser)
+- Rollenprüfung über rechte.php in neues_thema.php, thema.php, kategorie.php, beitrag_bearbeiten.php, verwaltung.php und index.php
+- thema_bearbeiten.php: Titel ändern (nur Verfasser, 1–120 Zeichen)
+- thema.php: Thema löschen (nur Moderation, Beiträge und Thema in einer Transaktion), eine CSRF-Prüfung für alle Formulare
+- csrf_pruefen(): leeres Session-Token wird abgewiesen
+- login.php: doppeltes session_start() und überzähliges <p> entfernt
+- init.sql: Hash für admin_kreis neu erzeugt
+
+### Entscheidungen
+- Rollenlisten nur noch an einer Stelle, damit keine Seite eine Prüfung vergisst
+- Thema löschen nur durch die Moderation, weil dabei auch Beiträge anderer entfernt werden
+- Rolle bleibt in der Session: Nach der Freischaltung ist eine neue Anmeldung nötig (Ausbaustufe: Rolle bei jeder Anfrage aus der Datenbank lesen)
+- Umsetzung in sechs kleinen Commits, jeweils mit Kurztest
+
+### Getestet
+- Negativtests: Mitglied ohne Link und Antwortformular, neues_thema.php per URL als Mitglied, Verwaltung per URL als Vereinsvertreter, fremder Beitrag per URL als Moderator, Login ohne CSRF-Token, SQL-Injection im Login
+- Positivtests: Admin-Login, Thema und Beitrag anlegen, Beitrag und Titel bearbeiten, Freischaltung mit neuer Anmeldung, Thema löschen
+- Kompletter Testlauf vom frischen Datenbankstand mit neuen Screenshots
+
+### Gelernt
+- Ein ausgeblendeter Link ist keine Rechteprüfung: Jede Seite muss die Rolle serverseitig prüfen
+- Negativtests gehören von Anfang an in die Testplanung
