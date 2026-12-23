@@ -42,7 +42,7 @@ Nicht jeder, der sich registriert, soll sofort im Namen eines Vereins schreiben 
 
 1. Eine Person registriert sich und gibt dabei an, zu welchem Verein sie gehört. Sie ist zunächst **Mitglied** und kann nur mitlesen.
 2. Ein Moderator oder Admin prüft, ob die Angaben plausibel sind.
-3. Passt alles, wird die Person zum **Vereinsvertreter** und darf nach der nächsten Anmeldung Themen  und Beiträge verfassen.
+3. Passt alles, wird die Person zum **Vereinsvertreter** und darf nach der nächsten Anmeldung Themen und Beiträge verfassen.
 
 ## Entscheidungen
 

@@ -86,6 +86,8 @@ cd C:\dev\kreisforum
 php database/setup.php
 ```
 
+Dadurch entsteht die Datei `database/forum.sqlite` mit allen Tabellen, vier Kategorien und drei vordefinierten Testnutzern.
+
 Zum Zurücksetzen `database\forum.sqlite` löschen und `php database/setup.php` erneut ausführen. Das Skript bricht ab, wenn die Tabellen schon existieren.
 
 
@@ -140,6 +142,7 @@ kreisforum/
 ├── docs/                    # Konzept, Umsetzung, Diagramme, Mockups, Screenshots
 ├── .gitignore               # schließt u. a. die SQLite-Datenbank aus
 └── README.md
+```
 
 Code und Datenbank liegen bewusst außerhalb von `public/`, damit sie nicht direkt über den Browser abrufbar sind.
 
